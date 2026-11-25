@@ -1,7 +1,9 @@
 #include "/lib/settings.glsl"
 
-#ifdef IS_TERRAIN
+#if defined(IS_TERRAIN) || defined(IS_WATER)
 attribute vec4 mc_Entity;
+#endif
+#ifdef IS_TERRAIN
 attribute vec2 mc_midTexCoord;
 uniform float frameTimeCounter;
 uniform vec3 cameraPosition;
@@ -12,7 +14,9 @@ uniform mat4 gbufferModelViewInverse;
 varying vec2 texcoord;
 varying vec2 lmcoord;
 varying vec4 glcolor;
-varying float viewDist;
+varying vec3 viewPos;
+varying vec3 normalView;
+varying float waterFlag;
 
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
@@ -38,6 +42,12 @@ void main() {
     }
 #endif
 
-    viewDist = length(pos.xyz);
+    waterFlag = 0.0;
+#ifdef IS_WATER
+    if (int(mc_Entity.x + 0.5) == 10003) waterFlag = 1.0;
+#endif
+
+    normalView = gl_NormalMatrix * gl_Normal;
+    viewPos = pos.xyz;
     gl_Position = gl_ProjectionMatrix * pos;
 }
