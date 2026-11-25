@@ -1,0 +1,22 @@
+name: Build ChuklLite
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Zip shader pack
+        run: zip -r "ChuklLite-v${{ steps.v.outputs.version }}.zip" shaders LICENSE
+      - name: Upload private build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChuklLite-v${{ steps.v.outputs.version }}
+          path: ChuklLite-v${{ steps.v.outputs.version }}.zip

@@ -1,0 +1,13 @@
+screen.title=ChuklLite
+option.WAVING_PLANTS=Waving Plants
+option.WAVING_PLANTS.comment=Leaves and grass sway in the wind. Turn off for a few more FPS.
+option.WAVE_STRENGTH=Wave Strength
+option.WAVE_STRENGTH.comment=How far plants sway.
+option.COLORED_LIGHT=Warm Torch Glow
+option.COLORED_LIGHT.comment=Torches and lava give a warm orange glow.
+option.LIGHT_WARMTH=Glow Strength
+option.LIGHT_WARMTH.comment=How strong the warm glow is.
+option.SKY_COLOR_BOOST=Sky Color
+option.SKY_COLOR_BOOST.comment=Richer sky colors. 1.0 is normal Minecraft.
+option.FOG_START=Fog Distance
+option.FOG_START.comment=Higher means fog starts further away.
