@@ -1,5 +1,5 @@
 // Test only: starts the real game with Iris and the shader, and takes screenshots
-plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.16-SNAPSHOT' }
 
 repositories {
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
