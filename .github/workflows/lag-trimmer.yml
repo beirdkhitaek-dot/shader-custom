@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: lag-trimmer
@@ -24,6 +25,38 @@ jobs:
         with:
           gradle-version: '8.8'
       - run: gradle build --no-daemon --stacktrace
+      - name: Prepare test mods
+        run: |
+          mkdir -p ../run/mods
+          cp build/libs/lagtrimmer-*.jar ../run/mods/
+          python3 test/get_mods.py ../run/mods | tee mods.txt
+          ls -l ../run/mods
+      - name: Launch Forge and join a world
+        uses: headlesshq/mc-runtime-test@4.5.1
+        with:
+          mc: 1.20.1
+          modloader: forge
+          regex: .*forge.*
+          mc-runtime-test: lexforge
+          java: 17
+          xvfb: true
+      - name: Check the game log
+        if: always()
+        run: |
+          cd ..
+          L=$(find . -path '*logs/latest.log' | head -1)
+          echo "log: $L"
+          grep -E "Lag Trimmer hook active|lagtrimmer|Mixin apply failed|Crash|crash-report|/FATAL" "$L" | head -80
+          grep -q "Lag Trimmer hook active" "$L"
+      - name: Keep logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-logs
+          path: |
+            **/logs/*.log
+            **/crash-reports/*
+            lag-trimmer/mods.txt
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

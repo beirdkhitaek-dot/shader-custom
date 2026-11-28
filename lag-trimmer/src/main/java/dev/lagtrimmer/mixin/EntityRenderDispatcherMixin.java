@@ -22,15 +22,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
-    @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true, require = 0)
     private <E extends Entity> void lagtrimmer$trim(E entity, Frustum frustum, double camX, double camY, double camZ,
                                                     CallbackInfoReturnable<Boolean> cir) {
+        State.hook("entities");
         if (!cir.getReturnValueZ()) return;
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
 
         // Only harmless vanilla things. Monsters, players and every modded entity are always drawn.
         boolean harmless = id != null && id.getNamespace().equals("minecraft")
                 && !(entity instanceof Enemy)
+                // keep anything that looks deliberate: named, glowing, ridden, riding, hologram stands
+                && !entity.hasCustomName() && !entity.isCurrentlyGlowing()
+                && !entity.isVehicle() && !entity.isPassenger()
+                && !(entity instanceof ArmorStand stand && stand.isMarker())
                 && (entity instanceof ItemEntity || entity instanceof ExperienceOrb
                     || entity instanceof ArmorStand || entity instanceof HangingEntity
                     || entity instanceof Animal || entity instanceof WaterAnimal

@@ -18,9 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BlockEntityRenderDispatcher.class)
 public class BlockEntityRenderDispatcherMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true, require = 0)
     private <E extends BlockEntity> void lagtrimmer$trim(E be, float partialTick, PoseStack pose,
                                                          MultiBufferSource buffers, CallbackInfo ci) {
+        State.hook("block entities");
+        // leave previews and fake worlds drawn by other mods alone
+        if (be.getLevel() == null || be.getLevel() != Minecraft.getInstance().level) return;
         ResourceLocation id = ForgeRegistries.BLOCK_ENTITY_TYPES.getKey(be.getType());
         boolean trimmable = id != null && id.getNamespace().equals("minecraft")
                 && be.getType() != BlockEntityType.BEACON

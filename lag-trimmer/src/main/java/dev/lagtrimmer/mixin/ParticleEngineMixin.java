@@ -13,9 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin {
-    @Inject(method = "add", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "add", at = @At("HEAD"), cancellable = true, require = 0)
     private void lagtrimmer$limit(Particle particle, CallbackInfo ci) {
-        if (!State.trimming) return;
+        State.hook("particles");
+        // particles made by other mods are never touched
+        if (!State.trimming || !particle.getClass().getName().startsWith("net.minecraft.")) return;
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double max = Settings.PARTICLE_DISTANCE.get();
         if (particle.getBoundingBox().getCenter().distanceToSqr(camera) > max * max

@@ -61,7 +61,11 @@ public final class ClientEvents {
                         .limit(3).toList();
                 for (var e : top) y = line(event, "  " + e.getValue() + " x " + e.getKey(), y);
             }
-            State.endFrame();
+        }
+
+        @SubscribeEvent
+        public static void frame(TickEvent.RenderTickEvent event) {
+            if (event.phase == TickEvent.Phase.START) State.endFrame();
         }
 
         private static int line(RenderGuiEvent.Post event, String text, int y) {
