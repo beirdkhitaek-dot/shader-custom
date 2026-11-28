@@ -9,9 +9,7 @@ dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     modCompileOnly "maven.modrinth:iris:${iris_version}"
-    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     productionRuntimeMods "maven.modrinth:iris:${iris_version}"
     productionRuntimeMods "maven.modrinth:sodium:${sodium_version}"
 }
@@ -19,7 +17,7 @@ dependencies {
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
 
 tasks.register('shots', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-    jvmArgs.add('-Dfabric.client.gametest')
+    programArgs.addAll('--quickPlaySingleplayer', 'shots')
     jvmArgs.add('-Xmx3G')
     useXVFB = true
 }

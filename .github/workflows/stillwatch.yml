@@ -28,7 +28,6 @@ jobs:
               return v[0]['version_number']
           lines = [
               'loader_version=' + get('https://meta.fabricmc.net/v2/versions/loader')[0]['version'],
-              'fabric_version=' + modrinth('fabric-api'),
               'iris_version=' + modrinth('iris'),
               'sodium_version=' + modrinth('sodium'),
               'org.gradle.jvmargs=-Xmx2G',
@@ -41,13 +40,28 @@ jobs:
           mkdir -p shotmod/run/shaderpacks shotmod/run/config
           (cd stillwatch && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
           printf 'shaderPack=Stillwatch.zip\nenableShaders=false\n' > shotmod/run/config/iris.properties
-          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\nrenderDistance:5\nsimulationDistance:5\nenableVsync:false\n' > shotmod/run/options.txt
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\nenableVsync:false\n' > shotmod/run/options.txt
+      - name: Make the test world with a vanilla server
+        run: |
+          mkdir server && cd server
+          url=$(curl -sf https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[]|select(.id=="1.21.11").url')
+          curl -sf "$(curl -sf "$url" | jq -r .downloads.server.url)" -o server.jar
+          echo eula=true > eula.txt
+          printf 'level-name=shots\nlevel-seed=8675309\nonline-mode=false\ngamemode=spectator\nview-distance=6\n' > server.properties
+          mkfifo in
+          (java -Xmx2G -jar server.jar nogui < in > server.log 2>&1 &)
+          exec 3> in
+          for i in $(seq 120); do grep -q 'Done (' server.log && break; sleep 5; done
+          grep 'Done (' server.log
+          echo stop >&3
+          for i in $(seq 60); do pgrep -f server.jar >/dev/null || break; sleep 2; done
+          mkdir -p ../shotmod/run/saves && cp -r shots ../shotmod/run/saves/
       - name: Play and take screenshots
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
           cd shotmod
           set -o pipefail
-          LIBGL_ALWAYS_SOFTWARE=1 gradle shots --stacktrace --no-daemon 2>&1 | tee ../game.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 2400 gradle shots --stacktrace --no-daemon 2>&1 | tee ../game.log
       - name: Save screenshots and log to a results branch
         if: always()
         run: |
@@ -63,6 +77,8 @@ jobs:
           git commit -qm "Screenshots for $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" stillwatch-results
       - name: Check the log for shader errors
+        if: always()
         run: |
           grep -n 'STILLWATCH-TEST' game.log || true
-          ! grep -nE 'NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
+          grep -q 'took 24_end' game.log
+          ! grep -nE 'STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log

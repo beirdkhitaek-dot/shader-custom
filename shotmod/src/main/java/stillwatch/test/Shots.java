@@ -1,11 +1,12 @@
 package stillwatch.test;
 
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.api.ClientModInitializer;
 import net.irisshaders.iris.api.v0.IrisApi;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -14,116 +15,153 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public class Shots implements FabricClientGameTest {
-    private ClientGameTestContext game;
-    private TestSingleplayerContext world;
+/** Plays through a list of places and weathers, taking a screenshot of each. */
+public class Shots implements ClientModInitializer {
+    private final Minecraft mc() { return Minecraft.getInstance(); }
 
     @Override
-    public void runTest(ClientGameTestContext context) {
-        game = context;
-        context.runOnClient(mc -> {
-            mc.options.renderDistance().set(5);
-            mc.options.simulationDistance().set(5);
-        });
-        try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false)
-                .adjustSettings(s -> s.setSeed("8675309")).create()) {
-            world = sp;
-            context.runOnClient(mc -> {
-                mc.options.renderDistance().set(6);
-                mc.options.hideGui = true;
-            });
-            cmd("gamerule advance_time false");
-            cmd("gamerule advance_weather false");
-            cmd("gamerule spawn_mobs false");
-            cmd("gamemode spectator @a");
+    public void onInitializeClient() {
+        Thread script = new Thread(() -> {
+            try {
+                run();
+            } catch (Throwable e) {
+                System.out.println("STILLWATCH-TEST: FAILED " + e);
+                e.printStackTrace();
+            }
+            mc().execute(() -> mc().stop());
+        }, "stillwatch-shots");
+        script.setDaemon(true);
+        script.start();
+    }
 
-            style("");
-            go(Biomes.PLAINS, 6, 8);
-            shot("01_plains_noon", 6000, "clear");
-            shot("02_plains_sunset", 12600, "clear");
-            shot("03_plains_night", 18000, "clear");
-            shot("04_plains_morning", 23500, "clear");
-            shot("05_plains_rain", 6000, "rain");
-            go(Biomes.SNOWY_PLAINS, 5, 5);
-            shot("06_snow_clear", 6000, "clear");
-            shot("07_snow_blizzard", 6000, "thunder");
-            go(Biomes.DESERT, 5, 5);
-            shot("08_desert_clear", 6000, "clear");
-            shot("09_desert_sandstorm", 6000, "thunder");
-            go(Biomes.WARM_OCEAN, 8, 22);
-            shot("10_warm_ocean", 6000, "clear");
-            go(Biomes.COLD_OCEAN, 8, 22);
-            shot("11_cold_ocean", 6000, "clear");
-            shot("12_cold_ocean_storm", 6000, "thunder");
-            go(Biomes.SWAMP, 5, 10);
-            shot("13_swamp", 6000, "clear");
-            shot("14_swamp_rain", 6000, "rain");
-            go(Biomes.JUNGLE, 10, 15);
-            shot("15_jungle_rain", 6000, "rain");
-
-            go(Biomes.FOREST, 3, 8);
-            // a closed room with one torch, to check indoor brightness
-            cmd("execute at @p run fill ~-4 ~-2 ~-4 ~4 ~4 ~4 minecraft:oak_planks hollow");
-            cmd("execute at @p run setblock ~2 ~-1 ~2 minecraft:torch");
-            shot("16_room_torch", 6000, "clear");
-
-            style("STYLE=1\nHORROR_THEME=1\n");
-            go(Biomes.PLAINS, 6, 8);
-            shot("17_horror_red_night", 18000, "clear");
-            shot("18_horror_red_day", 6000, "clear");
-            style("STYLE=1\nHORROR_THEME=2\n");
-            shot("19_horror_green_day", 6000, "clear");
-            style("STYLE=2\n");
-            shot("20_cinematic_sunset", 12600, "clear");
-            // the Phone profile
-            style("SHADOWS=false\nBLOOM=false\nBOUNCE_LIGHT=false\nHIGH_CLOUDS=false\nFULL_REFLECTIONS=false\nDETAILED_MIST=false\nWATER_DEPTH=false\nWET_GROUND=false\nRAIN_RIPPLES=false\nEYE_HALO=false\nSHADOW_SOFTNESS=0\n");
-            shot("21_phone_day", 6000, "clear");
-            go(Biomes.WARM_OCEAN, 8, 22);
-            shot("22_phone_ocean", 6000, "clear");
-
-            style("");
-            cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
-            wait(200);
-            take("23_nether");
-            cmd("execute in minecraft:the_end run tp @a 60 80 0 90 10");
-            wait(200);
-            take("24_end");
+    private void run() throws Exception {
+        long deadline = System.currentTimeMillis() + 600_000;
+        while (true) {
+            Thread.sleep(2000);
+            Minecraft mc = mc();
+            if (mc != null && mc.submit(() -> mc.level != null && mc.player != null && mc.screen == null).join()) break;
+            if (System.currentTimeMillis() > deadline) throw new IllegalStateException("world never loaded");
         }
+        System.out.println("STILLWATCH-TEST: world loaded");
+        client(() -> {
+            mc().options.hideGui = true;
+            mc().options.renderDistance().set(6);
+            mc().options.simulationDistance().set(5);
+        });
+
+        cmd("gamerule advance_time false");
+        cmd("gamerule advance_weather false");
+        cmd("gamerule spawn_mobs false");
+        cmd("gamemode spectator @a");
+
+        style("");
+        go(Biomes.PLAINS, 6, 8);
+        shot("01_plains_noon", 6000, "clear");
+        shot("02_plains_sunset", 12600, "clear");
+        shot("03_plains_night", 18000, "clear");
+        shot("04_plains_morning", 23500, "clear");
+        shot("05_plains_rain", 6000, "rain");
+        go(Biomes.SNOWY_PLAINS, 5, 5);
+        shot("06_snow_clear", 6000, "clear");
+        shot("07_snow_blizzard", 6000, "thunder");
+        go(Biomes.DESERT, 5, 5);
+        shot("08_desert_clear", 6000, "clear");
+        shot("09_desert_sandstorm", 6000, "thunder");
+        go(Biomes.WARM_OCEAN, 8, 22);
+        shot("10_warm_ocean", 6000, "clear");
+        go(Biomes.COLD_OCEAN, 8, 22);
+        shot("11_cold_ocean", 6000, "clear");
+        shot("12_cold_ocean_storm", 6000, "thunder");
+        go(Biomes.SWAMP, 5, 10);
+        shot("13_swamp", 6000, "clear");
+        shot("14_swamp_rain", 6000, "rain");
+        go(Biomes.JUNGLE, 10, 15);
+        shot("15_jungle_rain", 6000, "rain");
+
+        go(Biomes.FOREST, 3, 8);
+        // a closed room with one torch, to check indoor brightness
+        cmd("execute at @p run fill ~-4 ~-2 ~-4 ~4 ~4 ~4 minecraft:oak_planks hollow");
+        cmd("execute at @p run setblock ~2 ~-1 ~2 minecraft:torch");
+        shot("16_room_torch", 6000, "clear");
+
+        style("STYLE=1\nHORROR_THEME=1\n");
+        go(Biomes.PLAINS, 6, 8);
+        shot("17_horror_red_night", 18000, "clear");
+        shot("18_horror_red_day", 6000, "clear");
+        style("STYLE=1\nHORROR_THEME=2\n");
+        shot("19_horror_green_day", 6000, "clear");
+        style("STYLE=2\n");
+        shot("20_cinematic_sunset", 12600, "clear");
+        // the Phone profile
+        style("SHADOWS=false\nBLOOM=false\nBOUNCE_LIGHT=false\nHIGH_CLOUDS=false\nFULL_REFLECTIONS=false\nDETAILED_MIST=false\nWATER_DEPTH=false\nWET_GROUND=false\nRAIN_RIPPLES=false\nEYE_HALO=false\nSHADOW_SOFTNESS=0\n");
+        shot("21_phone_day", 6000, "clear");
+        go(Biomes.WARM_OCEAN, 8, 22);
+        shot("22_phone_ocean", 6000, "clear");
+
+        style("");
+        cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
+        wait(200);
+        take("23_nether");
+        cmd("execute in minecraft:the_end run tp @a 60 80 0 90 10");
+        wait(200);
+        take("24_end");
+    }
+
+    private void client(Runnable r) {
+        mc().submit(r).join();
+    }
+
+    private MinecraftServer server() {
+        return mc().getSingleplayerServer();
     }
 
     private void cmd(String command) {
-        world.getServer().runCommand(command);
+        MinecraftServer server = server();
+        server.submit(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command)).join();
     }
 
+    private long gameTime() {
+        return mc().submit(() -> mc().level.getGameTime()).join();
+    }
+
+    /** Waits for game ticks, and then a few more frames. */
     private void wait(int ticks) {
-        game.waitTicks(ticks);
+        try {
+            long end = gameTime() + ticks;
+            long give = System.currentTimeMillis() + 120_000;
+            while (gameTime() < end && System.currentTimeMillis() < give) Thread.sleep(250);
+            for (int i = 0; i < 6; i++) {
+                client(() -> {});
+                Thread.sleep(400);
+            }
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /** Writes the shader's option file and reloads the pack. */
     private void style(String options) {
-        game.runOnClient(mc -> {
+        client(() -> {
             try {
-                Path dir = mc.gameDirectory.toPath().resolve("shaderpacks");
+                Path dir = mc().gameDirectory.toPath().resolve("shaderpacks");
                 Files.writeString(dir.resolve("Stillwatch.zip.txt"), options);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
             IrisApi.getInstance().getConfig().setShadersEnabledAndApply(false);
             IrisApi.getInstance().getConfig().setShadersEnabledAndApply(true);
-            if (!IrisApi.getInstance().isShaderPackInUse()) {
-                System.out.println("STILLWATCH-TEST: shader pack is NOT in use");
-            } else {
-                System.out.println("STILLWATCH-TEST: shader pack in use");
-            }
+            System.out.println("STILLWATCH-TEST: " + (IrisApi.getInstance().isShaderPackInUse() ? "shader pack in use" : "shader pack is NOT in use"));
         });
         wait(20);
     }
 
     private void go(ResourceKey<Biome> biome, int height, int pitch) {
         cmd("execute in minecraft:overworld run tp @a 0 120 0");
-        wait(20);
-        world.getServer().runOnServer(server -> {
+        wait(10);
+        MinecraftServer server = server();
+        server.submit(() -> {
             ServerLevel level = server.overworld();
             var found = level.findClosestBiome3d(h -> h.is(biome), new BlockPos(0, 64, 0), 6400, 32, 64);
             if (found == null) {
@@ -135,20 +173,40 @@ public class Shots implements FabricClientGameTest {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                     "tp @a " + p.getX() + " " + (y + height) + " " + p.getZ() + " 30 " + pitch);
-        });
-        wait(40);
-        world.getClientWorld().waitForChunksRender();
+        }).join();
+        wait(60);
+        waitForChunks();
+    }
+
+    private void waitForChunks() {
+        try {
+            long give = System.currentTimeMillis() + 90_000;
+            Thread.sleep(3000);
+            while (!mc().submit(() -> mc().levelRenderer.hasRenderedAllSections()).join() && System.currentTimeMillis() < give) {
+                Thread.sleep(1000);
+            }
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void shot(String name, int time, String weather) {
         cmd("time set " + time);
         cmd("weather " + weather);
-        wait(weather.equals("clear") ? 140 : 180);
+        wait(weather.equals("clear") ? 100 : 160);
         take(name);
     }
 
     private void take(String name) {
-        game.takeScreenshot(name);
+        AtomicBoolean done = new AtomicBoolean();
+        client(() -> Screenshot.grab(mc().gameDirectory, name + ".png", mc().getMainRenderTarget(), 1, m -> done.set(true)));
+        for (int i = 0; i < 60 && !done.get(); i++) {
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
         System.out.println("STILLWATCH-TEST: took " + name);
     }
 }
