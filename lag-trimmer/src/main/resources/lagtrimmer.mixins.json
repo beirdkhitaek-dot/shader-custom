@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.lagtrimmer.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "lagtrimmer.refmap.json",
+  "client": ["ParticleEngineMixin", "EntityRenderDispatcherMixin", "BlockEntityRenderDispatcherMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
