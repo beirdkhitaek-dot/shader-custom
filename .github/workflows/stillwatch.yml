@@ -1,0 +1,68 @@
+name: Stillwatch in-game test
+on:
+  push:
+    branches: [stillwatch]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.2.1' }
+      - name: Look up versions
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          def get(u):
+              req = urllib.request.Request(u, headers={'User-Agent': 'stillwatch-test'})
+              return json.load(urllib.request.urlopen(req))
+          def modrinth(slug):
+              q = urllib.parse.urlencode({'game_versions': '["1.21.11"]', 'loaders': '["fabric"]'})
+              v = get(f'https://api.modrinth.com/v2/project/{slug}/version?{q}')
+              v.sort(key=lambda x: (x['version_type'] == 'release', x['date_published']), reverse=True)
+              return v[0]['version_number']
+          lines = [
+              'loader_version=' + get('https://meta.fabricmc.net/v2/versions/loader')[0]['version'],
+              'fabric_version=' + modrinth('fabric-api'),
+              'iris_version=' + modrinth('iris'),
+              'sodium_version=' + modrinth('sodium'),
+              'org.gradle.jvmargs=-Xmx2G',
+          ]
+          print('\n'.join(lines))
+          open('shotmod/gradle.properties', 'w').write('\n'.join(lines) + '\n')
+          PY
+      - name: Install the shader into the test game
+        run: |
+          mkdir -p shotmod/run/shaderpacks shotmod/run/config
+          (cd stillwatch && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
+          printf 'shaderPack=Stillwatch.zip\nenableShaders=true\n' > shotmod/run/config/iris.properties
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\n' > shotmod/run/options.txt
+      - name: Play and take screenshots
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+          cd shotmod
+          set -o pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 gradle shots --stacktrace --no-daemon 2>&1 | tee ../game.log
+      - name: Save screenshots and log to a results branch
+        if: always()
+        run: |
+          mkdir -p out
+          find shotmod -path '*screenshots/*.png' -exec cp {} out/ \; || true
+          cp game.log out/ 2>/dev/null || true
+          cp shotmod/gradle.properties out/versions.txt 2>/dev/null || true
+          cd out
+          git init -q -b stillwatch-results
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Screenshots for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" stillwatch-results
+      - name: Check the log for shader errors
+        run: |
+          grep -n 'STILLWATCH-TEST' game.log || true
+          ! grep -nE 'NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
