@@ -40,8 +40,8 @@ jobs:
         run: |
           mkdir -p shotmod/run/shaderpacks shotmod/run/config
           (cd stillwatch && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
-          printf 'shaderPack=Stillwatch.zip\nenableShaders=true\n' > shotmod/run/config/iris.properties
-          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\n' > shotmod/run/options.txt
+          printf 'shaderPack=Stillwatch.zip\nenableShaders=false\n' > shotmod/run/config/iris.properties
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\nrenderDistance:5\nsimulationDistance:5\nenableVsync:false\n' > shotmod/run/options.txt
       - name: Play and take screenshots
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri

@@ -22,11 +22,15 @@ public class Shots implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         game = context;
+        context.runOnClient(mc -> {
+            mc.options.renderDistance().set(5);
+            mc.options.simulationDistance().set(5);
+        });
         try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(s -> s.setSeed("8675309")).create()) {
             world = sp;
             context.runOnClient(mc -> {
-                mc.options.renderDistance().set(8);
+                mc.options.renderDistance().set(6);
                 mc.options.hideGui = true;
             });
             cmd("gamerule advance_time false");
