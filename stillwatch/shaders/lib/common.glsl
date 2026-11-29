@@ -3,6 +3,7 @@ uniform vec3 sunPosition;
 uniform vec3 upPosition;
 uniform mat4 gbufferModelViewInverse;
 uniform float rainStrength;
+uniform float wetness;
 uniform float thunderStrength;
 uniform float frameTimeCounter;
 uniform int worldDay;

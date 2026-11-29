@@ -16,7 +16,6 @@ uniform float viewHeight;
 
 uniform sampler2D texture;
 #if defined(WET_GROUND) && !defined(IS_WATER)
-uniform float wetness;
 uniform vec3 cameraPosition;
 #endif
 #if defined(SHADOWS) && !defined(NETHER) && !defined(END)

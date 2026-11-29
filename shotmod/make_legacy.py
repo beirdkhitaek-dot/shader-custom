@@ -35,6 +35,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         style("SHADOWS=false\\nBLOOM=false\\nWATER_DEPTH=false\\nWEATHER_STRENGTH=1.5\\nFOG_DENSITY=0.75\\n");
         go(Biomes.SNOWY_TAIGA, 2, 0);
         shot("09_your_settings_blizzard", 6000, "thunder");
+        blendAndRainbow();
     }
 
 '''

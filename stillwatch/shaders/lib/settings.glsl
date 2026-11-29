@@ -1,4 +1,4 @@
-// Stillwatch v4.1.2-beta1 settings (shown in Shader Options)
+// Stillwatch v4.2.0-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
@@ -31,6 +31,8 @@
 #define BIOME_WEATHER
 #define SANDSTORM 0.5 // [0.0 0.25 0.5 0.75 1.0]
 #define BIOME_MOODS
+#define AIR_HAZE 0.5 // [0.0 0.25 0.5 0.75 1.0]
+#define RAINBOW
 #define MORNING_MIST
 #define DETAILED_MIST
 #define LIGHTNING
@@ -158,4 +160,6 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #ifdef EYE_HALO
 #endif
 #ifdef EDGE_FOG
+#endif
+#ifdef RAINBOW
 #endif

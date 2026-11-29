@@ -41,6 +41,9 @@ const bool colortex0MipmapEnabled = true;
 #endif
 // colortex5 remembers the brightness from the last frame
 const bool colortex5Clear = false;
+// how fast the world gets wet and dries again (tenths of a second); the rainbow follows this
+const float wetnessHalflife = 200.0;
+const float drynessHalflife = 600.0;
 
 varying vec2 texcoord;
 
@@ -174,6 +177,13 @@ void main() {
                         mix(vec3(0.14, 0.12, 0.07), vec3(0.30, 0.14, 0.03), duskAmount()), day);
         fogCol += glow * toward * SUN_GLOW;
 
+#if STYLE != 1
+        // clear air: far land loses a little colour and turns bluish
+        if (!isSky) {
+            float haze = smoothstep(24.0, max(far * 0.9, 96.0), dist) * day * (1.0 - rainStrength) * outside * AIR_HAZE;
+            col = mix(col, luma(col) * vec3(0.90, 0.98, 1.12) + vec3(0.025, 0.045, 0.085), haze * 0.40);
+        }
+#endif
         if (!isSky) {
             col = mix(col, fogCol * (1.0 + 0.25 * (1.0 - day)) + vec3(0.015, 0.020, 0.028) * outside, ground);
             float fog = min(1.0 - exp(-amount), FOG_LIMIT);
