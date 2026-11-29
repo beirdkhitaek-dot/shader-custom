@@ -94,6 +94,8 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
 #endif
     }
 #endif
+    // the horizon wears the fog colour, so land and sky always meet cleanly
+    sky = mix(fogLook(sky), sky, smoothstep(0.0, 0.3, dir.y));
     // heavy weather swallows the sky
     float swallow = clamp(blizzardAmount() + sandAmount(), 0.0, 0.88);
     sky = mix(sky, mist, swallow);

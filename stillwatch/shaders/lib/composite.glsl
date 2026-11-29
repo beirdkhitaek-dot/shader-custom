@@ -19,8 +19,15 @@ uniform float viewHeight;
 uniform int isEyeInWater;
 uniform float blindness;
 uniform float darknessFactor;
-#if defined(LIGHT_SHAFTS) && defined(SHADOWS) && !defined(NETHER) && !defined(END)
+#if !defined(NETHER) && !defined(END)
+#if SHAFTS == 2 && defined(SHADOWS)
 #define USE_SHAFTS
+#elif SHAFTS > 0
+#define LIGHT_BEAMS
+#endif
+#endif
+#ifdef LIGHT_BEAMS
+uniform mat4 gbufferProjection;
 #endif
 #ifdef USE_SHAFTS
 uniform sampler2D shadowtex1;
@@ -96,7 +103,7 @@ void main() {
 #endif
         deepCol *= 0.15 + 0.85 * day;
         col *= vec3(0.68, 0.90, 0.98);
-        col = mix(col, deepCol, isSky ? 1.0 : 1.0 - exp(-dist * thickness / WATER_CLARITY));
+        col = mix(col, deepCol, isSky ? 1.0 : 1.0 - exp(-dist * thickness * UNDERWATER_FOG / WATER_CLARITY));
     } else if (isEyeInWater == 2) {
         col = mix(col, vec3(0.40, 0.09, 0.01), isSky ? 1.0 : 1.0 - exp(-dist * 0.9));
     } else if (isEyeInWater == 3) {
@@ -107,12 +114,12 @@ void main() {
 #ifdef NETHER
         if (!isSky) {
             float heat = noise(world.xz * 0.09 + vec2(frameTimeCounter * 0.10, -frameTimeCounter * 0.06));
-            float amount = max(dist - 8.0, 0.0) * 0.0085 * FOG_DENSITY * (0.6 + 0.8 * heat);
+            float amount = max(dist - 8.0, 0.0) * 0.0085 * FOG_DENSITY * NETHER_FOG * (0.6 + 0.8 * heat);
             col = mix(col, fogCol, max(1.0 - exp(-amount), smoothstep(far * 0.7, far * 0.98, dist)));
         }
 #elif defined(END)
         if (!isSky) {
-            float amount = max(dist - 14.0, 0.0) * 0.0055 * FOG_DENSITY;
+            float amount = max(dist - 14.0, 0.0) * 0.0055 * FOG_DENSITY * END_FOG;
             col = mix(col, fogCol, max(1.0 - exp(-amount), smoothstep(far * 0.7, far * 0.98, dist)));
         }
 #else
@@ -129,30 +136,41 @@ void main() {
         float perBlock = 0.0028;
         float groundBase = 0.06;
 #endif
-        perBlock *= 1.0 + 0.5 * (1.0 - day) + 0.9 * rainStrength;
+        perBlock *= 1.0 + 0.5 * (1.0 - day) + 0.9 * rainStrength * FOG_RAIN;
+        start *= FOG_START;
+        // how much fog the player wants right now: time of day, caves, biome
+        float east = smoothstep(-0.3, 0.3, sunDirWorld().x);
+        float want = mix(FOG_NIGHT, FOG_DAY, day);
+        want = mix(want, FOG_MORNING, duskAmount() * east);
+        want = mix(want, FOG_EVENING, duskAmount() * (1.0 - east));
+        want = mix(FOG_CAVE, want, outside);
+        want *= mix(1.0, mix(1.0, SWAMP_FOG, inSwamp) * mix(1.0, SNOW_FOG, inSnow) * mix(1.0, DESERT_FOG, inDry)
+                       * mix(1.0, OCEAN_FOG, inOcean) * mix(1.0, JUNGLE_FOG, inLush), outside);
 #ifdef BIOME_MOODS
         perBlock *= 1.0 + (0.90 * inSwamp + 0.30 * inSnow - 0.45 * inDry + 0.45 * inLush - 0.20 * inOcean) * outside;
 #endif
-        float amount = max(dist - start, 0.0) * perBlock * FOG_DENSITY;
+        float amount = max(dist - start, 0.0) * perBlock * FOG_DENSITY * want;
         // biome storms close the view right in
         float storm = blizzardAmount() * 0.045 + sandAmount() * 0.022 + swampRainAmount() * 0.018
                     + downpourAmount() * 0.012 + seaStormAmount() * 0.008;
-        amount += max(dist - 3.0, 0.0) * storm * outside;
+        amount += max(dist - 3.0, 0.0) * storm * outside * min(FOG_DENSITY, 1.5);
 
         // low mist: mornings, swamps, rain, and always in horror
         float low = groundBase + 0.5 * inSwamp + 0.25 * rainStrength;
 #ifdef MORNING_MIST
-        low += 0.8 * duskAmount() * step(0.0, sunDirWorld().x);
+        low += 0.8 * duskAmount() * east;
 #endif
+        low = low * GROUND_MIST + max(GROUND_MIST - 1.0, 0.0) * 0.6;
+        float mistAll = low * FOG_DENSITY * want;
         float ground = 0.0;
-        if (!isSky && dist > 4.0 && outside > 0.001 && low * FOG_DENSITY > 0.05) {
-            float h0 = max(cameraPosition.y - 63.0, -3.0) / 4.0;
-            float h1 = max(world.y - 63.0, -3.0) / 4.0;
+        if (!isSky && dist > 4.0 && outside > 0.001 && mistAll > 0.05) {
+            float h0 = max(cameraPosition.y - float(MIST_LEVEL), -3.0) / (4.0 * MIST_HEIGHT);
+            float h1 = max(world.y - float(MIST_LEVEL), -3.0) / (4.0 * MIST_HEIGHT);
             float dh = h1 - h0;
             float avg = abs(dh) < 0.01 ? exp(-h0) : (exp(-h0) - exp(-h1)) / dh;
-            float base = min(avg, 1.8) * max(dist - 4.0, 0.0) * 0.016 * low * FOG_DENSITY * outside;
+            float base = min(avg, 1.8) * max(dist - 4.0, 0.0) * 0.016 * mistAll * outside;
             if (base > 0.004) {
-                vec2 flow = vec2(frameTimeCounter * 0.09, -frameTimeCounter * 0.05);
+                vec2 flow = vec2(frameTimeCounter * 0.09, -frameTimeCounter * 0.05) * MIST_SPEED;
                 vec2 nearPoint = cameraPosition.xz + dir.xz * min(dist, 11.0);
 #ifdef DETAILED_MIST
                 float drift = noise(world.xz * 0.11 + flow) * 0.40 + noise(nearPoint * 0.20 - flow * 1.6) * 0.40
@@ -160,7 +178,7 @@ void main() {
 #else
                 float drift = noise(nearPoint * 0.16 - flow * 1.4);
 #endif
-                ground = min(1.0 - exp(-base * (0.15 + 2.0 * smoothstep(0.30, 0.72, drift))), 0.80);
+                ground = min(1.0 - exp(-base * (0.15 + 2.0 * smoothstep(0.30, 0.72, drift))), min(0.80 + 0.03 * mistAll, 0.92));
             }
         }
 
@@ -170,14 +188,16 @@ void main() {
         float toward = pow(max(dot(dir, lightD), 0.0), 6.0) * outside * (1.0 - rainStrength);
         vec3 glow = mix(mix(vec3(0.05, 0.08, 0.15), vec3(0.16, 0.02, 0.01), bloodAmount()),
                         mix(vec3(0.14, 0.12, 0.07), vec3(0.30, 0.14, 0.03), duskAmount()), day);
-        fogCol += glow * toward;
+        fogCol += glow * toward * SUN_GLOW;
 
         if (!isSky) {
             col = mix(col, fogCol * (1.0 + 0.25 * (1.0 - day)) + vec3(0.015, 0.020, 0.028) * outside, ground);
-            float fog = 1.0 - exp(-amount);
-            // always hide the edge of the loaded world
+            float fog = min(1.0 - exp(-amount), FOG_LIMIT);
+#ifdef EDGE_FOG
+            // hide the edge of the loaded world
             float side = max(length(rel.xz), abs(rel.y));
             fog = max(fog, smoothstep(far * 0.55, far * 0.85, side));
+#endif
             col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
         }
 #ifdef BIOME_WEATHER
@@ -210,7 +230,38 @@ void main() {
         lit /= 8.0;
         float phase = 0.35 + 0.65 * pow(max(dot(dir, lightD), 0.0), 3.0);
         vec3 shaft = mix(mix(vec3(0.05, 0.08, 0.15), vec3(0.16, 0.02, 0.01), bloodAmount()), vec3(0.15, 0.12, 0.07), day);
-        col += shaft * lit * phase * (reach / shadowDistance) * outside * (1.0 - rainStrength) * FOG_DENSITY * 0.8;
+        col += shaft * lit * phase * (reach / shadowDistance) * outside * (1.0 - rainStrength) * SHAFT_STRENGTH * 0.8;
+    }
+#endif
+
+#ifdef LIGHT_BEAMS
+    // sun beams from the screen alone: walk toward the sun and count open sky
+    if (isEyeInWater == 0) {
+        bool isSun = sunHeight() > 0.0;
+        vec3 lightView = normalize(isSun ? sunPosition : -sunPosition);
+        vec3 lightD = isSun ? sunDirWorld() : -sunDirWorld();
+        float toward = max(dot(dir, lightD), 0.0);
+        float power = toward * toward * toward * outside * (1.0 - rainStrength)
+                    * smoothstep(0.02, 0.12, abs(sunHeight())) * smoothstep(0.0, 0.25, -lightView.z);
+        // costs nothing when you look away from the sun or moon
+        if (power > 0.01) {
+            vec4 projected = gbufferProjection * vec4(lightView, 1.0);
+            vec2 sunUV = projected.xy / projected.w * 0.5 + 0.5;
+            power *= 1.0 - smoothstep(0.2, 0.8, max(abs(sunUV.x - 0.5), abs(sunUV.y - 0.5)) - 0.5);
+            vec2 stride = (sunUV - texcoord) / 12.0;
+            float jitter = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.0058))));
+            vec2 at = texcoord + stride * jitter;
+            float open = 0.0;
+            for (int i = 0; i < 12; i++) {
+                open += step(1.0, texture2D(depthtex0, clamp(at, 0.001, 0.999)).r);
+                at += stride;
+            }
+            open /= 12.0;
+            // low sun gives the strongest, warmest beams
+            vec3 beam = isSun ? mix(vec3(0.30, 0.25, 0.16), vec3(0.55, 0.30, 0.10), duskAmount())
+                              : mix(vec3(0.05, 0.08, 0.15), vec3(0.14, 0.02, 0.01), bloodAmount());
+            col += beam * themeTint() * open * power * (isSky ? 0.25 : 1.0) * SHAFT_STRENGTH;
+        }
     }
 #endif
 

@@ -126,16 +126,36 @@ vec3 skyBase(vec3 dir) {
     return c * themeTint();
 }
 
+// the player's own fog colour and brightness
+vec3 fogLook(vec3 c) {
+#if FOG_COLOR > 0
+#if FOG_COLOR == 1
+    vec3 t = vec3(1.00, 0.72, 0.45);
+#elif FOG_COLOR == 2
+    vec3 t = vec3(0.55, 0.74, 1.00);
+#elif FOG_COLOR == 3
+    vec3 t = vec3(0.92, 0.93, 0.95);
+#elif FOG_COLOR == 4
+    vec3 t = vec3(0.74, 0.50, 1.00);
+#else
+    vec3 t = vec3(FOG_RED, FOG_GREEN, FOG_BLUE);
+#endif
+    vec3 painted = t * (luma(c) / max(luma(t), 0.15));
+    c = mix(c, painted, FOG_COLOR_STRENGTH);
+#endif
+    return c * FOG_BRIGHTNESS;
+}
+
 // the colour the world fades into
 vec3 mistColor(vec3 dir, vec3 fogColorIn) {
 #ifdef NETHER
-    return (fogColorIn * 0.6 + vec3(0.06, 0.012, 0.0)) * themeTint();
+    return fogLook((fogColorIn * 0.6 + vec3(0.06, 0.012, 0.0)) * themeTint());
 #elif defined(END)
-    return vec3(0.055, 0.030, 0.085) * themeTint();
+    return fogLook(vec3(0.055, 0.030, 0.085) * themeTint());
 #elif SKY_SOURCE == 1 || defined(MOD_DIM)
-    return fogColorIn;
+    return fogLook(fogColorIn);
 #else
     vec3 c = skyBase(normalize(vec3(dir.x, max(dir.y, 0.0) * 0.5 + 0.02, dir.z)));
-    return mix(vec3(0.008, 0.010, 0.014), c, outdoorAmount());
+    return mix(vec3(0.008, 0.010, 0.014), fogLook(c), outdoorAmount());
 #endif
 }

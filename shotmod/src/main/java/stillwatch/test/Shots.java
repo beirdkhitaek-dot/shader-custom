@@ -110,6 +110,27 @@ public class Shots implements ClientModInitializer {
         shot("22_phone_ocean", 6000, "clear");
 
         style("");
+        go(Biomes.FOREST, 2, 0);
+        cmd("execute at @p run tp @p ~ ~ ~ 80 -8");
+        wait(20);
+        shot("27_shafts_evening", 11300, "clear");
+        style("SHAFTS=0\n");
+        shot("28_shafts_off", 11300, "clear");
+        style("SHAFTS=2\n");
+        shot("29_shafts_full", 11300, "clear");
+        style("SHAFTS=1\nSHAFT_STRENGTH=2.0\n");
+        cmd("execute at @p run tp @p ~ ~ ~ -80 -8");
+        wait(20);
+        shot("30_shafts_morning_strong", 700, "clear");
+        go(Biomes.PLAINS, 6, 8);
+        style("FOG_COLOR=4\nFOG_DENSITY=2.0\n");
+        shot("31_fog_purple", 6000, "clear");
+        style("GROUND_MIST=3.0\nMIST_LEVEL=70\nFOG_COLOR=3\n");
+        shot("32_ground_mist_white", 6000, "clear");
+        style("FOG_DENSITY=0.0\nEDGE_FOG=false\n");
+        shot("33_fog_off", 6000, "clear");
+
+        style("");
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");

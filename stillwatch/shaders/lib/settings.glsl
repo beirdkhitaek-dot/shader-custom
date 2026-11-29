@@ -1,4 +1,4 @@
-// Stillwatch v4.0.0-beta1 settings (shown in Shader Options)
+// Stillwatch v4.1.0-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
@@ -27,7 +27,6 @@
 #define BLOOD_MOON
 
 // weather and fog
-#define FOG_DENSITY 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define WEATHER_STRENGTH 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5]
 #define BIOME_WEATHER
 #define BIOME_MOODS
@@ -36,6 +35,37 @@
 #define LIGHTNING
 #define WET_GROUND
 #define EMBERS
+
+// fog
+#define FOG_DENSITY 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0 4.0]
+#define FOG_START 1.0 // [0.0 0.25 0.5 0.75 1.0 1.5 2.0 3.0]
+#define FOG_LIMIT 1.0 // [0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define EDGE_FOG
+#define SUN_GLOW 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define FOG_DAY 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define FOG_NIGHT 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define FOG_MORNING 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define FOG_EVENING 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define FOG_RAIN 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define FOG_CAVE 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define GROUND_MIST 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define MIST_HEIGHT 1.0 // [0.5 0.75 1.0 1.5 2.0 3.0 4.0]
+#define MIST_LEVEL 63 // [40 48 56 63 70 80 90 100 120]
+#define MIST_SPEED 1.0 // [0.0 0.5 1.0 1.5 2.0 3.0]
+#define FOG_COLOR 0 // [0 1 2 3 4 5]
+#define FOG_COLOR_STRENGTH 0.7 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define FOG_BRIGHTNESS 1.0 // [0.5 0.75 0.9 1.0 1.1 1.25 1.5]
+#define FOG_RED 0.8 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define FOG_GREEN 0.7 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define FOG_BLUE 1.0 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define SWAMP_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define SNOW_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define DESERT_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define OCEAN_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define JUNGLE_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define NETHER_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define END_FOG 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define UNDERWATER_FOG 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
 
 // sky
 #define CLOUDS
@@ -56,7 +86,8 @@
 const int shadowMapResolution = 512; // [512 1024 2048]
 const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #define SHADOW_SOFTNESS 1 // [0 1 2]
-//#define LIGHT_SHAFTS
+#define SHAFTS 1 // [0 1 2]
+#define SHAFT_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0 3.0]
 #define BLOOM
 #define BLOOM_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
 #define BOUNCE_LIGHT
@@ -107,8 +138,6 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #endif
 #ifdef SHADOWS
 #endif
-#ifdef LIGHT_SHAFTS
-#endif
 #ifdef BLOOM
 #endif
 #ifdef BOUNCE_LIGHT
@@ -126,4 +155,6 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #ifdef EYE_FOG
 #endif
 #ifdef EYE_HALO
+#endif
+#ifdef EDGE_FOG
 #endif
