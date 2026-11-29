@@ -16,6 +16,19 @@ uniform float inOcean;
 uniform float inLush;
 uniform float inWarmSea;
 uniform float inColdSea;
+// Filled in by the Stillwatch Link mod: the mix of biomes around you, so they
+// blend by distance. Without the mod swlActive is 0 and the shader uses its own.
+uniform float swlActive;
+uniform float swlSnow;
+uniform float swlDry;
+uniform float swlSwamp;
+uniform float swlOcean;
+uniform float swlLush;
+#define IN_SNOW mix(inSnow, swlSnow, swlActive)
+#define IN_DRY mix(inDry, swlDry, swlActive)
+#define IN_SWAMP mix(inSwamp, swlSwamp, swlActive)
+#define IN_OCEAN mix(inOcean, swlOcean, swlActive)
+#define IN_LUSH mix(inLush, swlLush, swlActive)
 
 float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -79,11 +92,11 @@ float weatherPower() {
     return 0.0;
 #endif
 }
-float blizzardAmount()  { return weatherPower() * inSnow; }
-float sandAmount()      { return min(weatherPower(), 1.0) * inDry * (1.0 - inSnow) * SANDSTORM; }
-float seaStormAmount()  { return weatherPower() * inOcean; }
-float swampRainAmount() { return weatherPower() * inSwamp; }
-float downpourAmount()  { return weatherPower() * inLush; }
+float blizzardAmount()  { return weatherPower() * IN_SNOW; }
+float sandAmount()      { return min(weatherPower(), 1.0) * IN_DRY * (1.0 - IN_SNOW) * SANDSTORM; }
+float seaStormAmount()  { return weatherPower() * IN_OCEAN; }
+float swampRainAmount() { return weatherPower() * IN_SWAMP; }
+float downpourAmount()  { return weatherPower() * IN_LUSH; }
 
 // sky colour without sun, moon or clouds. Fog uses it too, so they always match.
 vec3 skyBase(vec3 dir) {
@@ -114,11 +127,11 @@ vec3 skyBase(vec3 dir) {
     float lit = 0.12 + 0.88 * day;
 #ifdef BIOME_MOODS
     float low = 1.0 - smoothstep(0.0, 0.45, up);
-    c *= mix(vec3(1.0), vec3(0.84, 1.04, 0.74), inSwamp * (0.35 + 0.65 * low));
-    c *= mix(vec3(1.0), vec3(1.05, 1.07, 1.12), inSnow * low);
-    c *= mix(vec3(1.0), vec3(1.14, 1.01, 0.82), inDry * low);
-    c *= mix(vec3(1.0), vec3(0.90, 1.00, 1.08), inOcean * low);
-    c *= mix(vec3(1.0), vec3(0.90, 1.04, 0.94), inLush * low);
+    c *= mix(vec3(1.0), vec3(0.84, 1.04, 0.74), IN_SWAMP * (0.35 + 0.65 * low));
+    c *= mix(vec3(1.0), vec3(1.05, 1.07, 1.12), IN_SNOW * low);
+    c *= mix(vec3(1.0), vec3(1.14, 1.01, 0.82), IN_DRY * low);
+    c *= mix(vec3(1.0), vec3(0.90, 1.00, 1.08), IN_OCEAN * low);
+    c *= mix(vec3(1.0), vec3(0.90, 1.04, 0.94), IN_LUSH * low);
 #endif
     c = mix(c, vec3(0.72, 0.76, 0.83) * lit, clamp(blizzardAmount(), 0.0, 1.0) * 0.75);
     c = mix(c, vec3(0.70, 0.64, 0.53) * lit, sandAmount() * 0.9);

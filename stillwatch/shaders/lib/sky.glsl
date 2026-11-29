@@ -107,7 +107,7 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
 #endif
 #ifdef RAINBOW
     // just after rain: a faint bow 42 degrees around the point opposite the sun
-    float after = smoothstep(0.08, 0.55, wetness) * clear * clear * day * (1.0 - inSnow) * (1.0 - inDry);
+    float after = smoothstep(0.08, 0.55, wetness) * clear * clear * day * (1.0 - IN_SNOW) * (1.0 - IN_DRY);
     float bow = (dot(dir, -sunD) - 0.722) / 0.042; // 0 red outer edge, 1 violet inner edge
     if (after > 0.001 && bow > 0.0 && bow < 1.0 && dir.y > 0.0 && sunD.y > 0.0) {
         vec3 hue = clamp(vec3(1.5 - 3.0 * bow, 1.2 - 3.0 * abs(bow - 0.45), 3.0 * bow - 1.2), 0.0, 1.0);

@@ -37,6 +37,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         shot("09_your_settings_blizzard", 6000, "thunder");
         blendAndRainbow();
         winter();
+        livingLight();
     }
 
 '''

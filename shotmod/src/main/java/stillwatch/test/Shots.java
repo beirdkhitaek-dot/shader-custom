@@ -135,6 +135,7 @@ public class Shots implements ClientModInitializer {
         style("");
         blendAndRainbow();
         winter();
+        livingLight();
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");
@@ -160,6 +161,22 @@ public class Shots implements ClientModInitializer {
         style("SHADOWS=false\nSHAFTS=0\nBLOOM=false\nBOUNCE_LIGHT=false\nHIGH_CLOUDS=false\nFULL_REFLECTIONS=false\nDETAILED_MIST=false\nWATER_DEPTH=false\nWET_GROUND=false\nRAIN_RIPPLES=false\nEYE_HALO=false\nSHADOW_SOFTNESS=0\nCAUSTICS=false\nAUTO_BRIGHTNESS=false\nWAVING_PLANTS=false\nCLOUDS=false\nWATER_WAVES=false\nHAND_LIGHT=false\nMOB_EYES=false\n");
         cmd("execute at @p run tp @p ~ ~ ~ 30 12");
         shot("54_potato_day", 6000, "clear");
+        style("");
+    }
+
+    private void livingLight() {
+        style("");
+        go(Biomes.FOREST, 2, 0);
+        cmd("execute at @p run tp @p ~ ~ ~ -90 -10");
+        shot("60_beams_morning", 900, "clear");
+        style("LIVING_SHAFTS=false\n");
+        shot("61_beams_morning_old", 900, "clear");
+        style("");
+        go(Biomes.WARM_OCEAN, -4, -40);
+        cmd("execute at @p run tp @p ~ ~ ~ -90 -55");
+        shot("62_underwater_rays", 4000, "clear");
+        style("LIVING_SHAFTS=false\n");
+        shot("63_underwater_no_rays", 4000, "clear");
         style("");
     }
 

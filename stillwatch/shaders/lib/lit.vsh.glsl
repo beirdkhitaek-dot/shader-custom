@@ -10,6 +10,7 @@ attribute vec4 at_midBlock;
 #endif
 uniform float frameTimeCounter;
 uniform float rainStrength;
+uniform float thunderStrength;
 uniform vec3 cameraPosition;
 uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
@@ -53,8 +54,12 @@ void main() {
         float top = (gl_MultiTexCoord0.t < mc_midTexCoord.t) ? 1.0 : 0.0;
         if (id == 10006) weight = top * 0.5;       // lower half of a tall plant
         if (id == 10007) weight = 0.5 + top * 0.5; // upper half
-        float gust = 0.7 + 0.6 * sin(t * 0.37 + world.x * 0.07 + world.z * 0.05);
-        pos.xyz += mat3(gbufferModelView) * (vec3(sx, 0.0, sz) * 0.05 * gust * (1.0 + 1.6 * rainStrength) * weight);
+        // gusts travel across the land; in storms plants also lean downwind
+        float gust = 0.7 + 0.6 * sin(t * 0.9 - world.x * 0.11 - world.z * 0.07);
+        float storm = rainStrength * (1.0 + thunderStrength);
+        vec3 push = vec3(sx, 0.0, sz) * 0.05 * gust * (1.0 + 0.9 * storm)
+                  + vec3(0.85, 0.0, 0.53) * 0.030 * storm * gust * (id == 10001 ? 0.3 : 1.0);
+        pos.xyz += mat3(gbufferModelView) * (push * WIND * weight);
     }
 #endif
 

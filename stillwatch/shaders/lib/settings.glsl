@@ -1,4 +1,4 @@
-// Stillwatch v4.3.0-beta1 settings (shown in Shader Options)
+// Stillwatch v4.5.0-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
@@ -91,6 +91,7 @@ const int shadowMapResolution = 512; // [512 1024 2048]
 const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #define SHADOW_SOFTNESS 1 // [0 1 2]
 #define SHAFTS 1 // [0 1 2]
+#define LIVING_SHAFTS
 #define SHAFT_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0 3.0]
 #define BLOOM
 #define BLOOM_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
@@ -99,6 +100,7 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #define FLICKER
 
 // extras
+#define WIND 1.0 // [0.0 0.5 1.0 1.5 2.0 3.0]
 #define WAVING_PLANTS
 #define GLOWING_ORES
 #define MOB_EYES
@@ -165,4 +167,6 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #ifdef RAINBOW
 #endif
 #ifdef CHRISTMAS
+#endif
+#ifdef LIVING_SHAFTS
 #endif

@@ -129,10 +129,10 @@ void main() {
         want = mix(want, FOG_MORNING, duskAmount() * east);
         want = mix(want, FOG_EVENING, duskAmount() * (1.0 - east));
         want = mix(FOG_CAVE, want, outside);
-        want *= mix(1.0, mix(1.0, SWAMP_FOG, inSwamp) * mix(1.0, SNOW_FOG, inSnow) * mix(1.0, DESERT_FOG, inDry)
-                       * mix(1.0, OCEAN_FOG, inOcean) * mix(1.0, JUNGLE_FOG, inLush), outside);
+        want *= mix(1.0, mix(1.0, SWAMP_FOG, IN_SWAMP) * mix(1.0, SNOW_FOG, IN_SNOW) * mix(1.0, DESERT_FOG, IN_DRY)
+                       * mix(1.0, OCEAN_FOG, IN_OCEAN) * mix(1.0, JUNGLE_FOG, IN_LUSH), outside);
 #ifdef BIOME_MOODS
-        perBlock *= 1.0 + (0.90 * inSwamp + 0.30 * inSnow - 0.45 * inDry + 0.45 * inLush - 0.20 * inOcean) * outside;
+        perBlock *= 1.0 + (0.90 * IN_SWAMP + 0.30 * IN_SNOW - 0.45 * IN_DRY + 0.45 * IN_LUSH - 0.20 * IN_OCEAN) * outside;
 #endif
         float amount = max(dist - start, 0.0) * perBlock * FOG_DENSITY * want;
         // biome storms close the view right in
@@ -143,7 +143,7 @@ void main() {
         amount += max(dist - 16.0, 0.0) * sandAmount() * 0.016 * outside * min(FOG_DENSITY, 1.5);
 
         // low mist: mornings, swamps, rain, and always in horror
-        float low = groundBase + 0.5 * inSwamp + 0.25 * rainStrength;
+        float low = groundBase + 0.5 * IN_SWAMP + 0.25 * rainStrength;
 #ifdef MORNING_MIST
         low += 0.8 * duskAmount() * east;
 #endif
@@ -197,6 +197,19 @@ void main() {
 #endif
     }
 
+#if (defined(USE_SHAFTS) || defined(LIGHT_BEAMS)) && !defined(NETHER) && !defined(END)
+    // how much the air can catch light: more with a low sun, damp places and
+    // just after rain, less at noon and in dry air
+    float shaftAir = 1.0;
+#ifdef LIVING_SHAFTS
+    float lowSun = 1.0 - smoothstep(0.15, 0.65, abs(sunHeight()));
+    shaftAir = 0.65 + 0.75 * lowSun + 0.35 * IN_SWAMP + 0.30 * IN_LUSH - 0.30 * IN_DRY
+             + 0.45 * smoothstep(0.1, 0.5, wetness) * (1.0 - rainStrength);
+    // the air is never even, so beams slowly thicken and thin
+    shaftAir *= 0.70 + 0.60 * noise(dir.xz * 3.0 + dir.y * 2.0 + frameTimeCounter * vec2(0.07, 0.04));
+#endif
+#endif
+
 #ifdef USE_SHAFTS
     if (isEyeInWater == 0) {
         vec3 sunD = sunDirWorld();
@@ -213,7 +226,7 @@ void main() {
         lit /= 8.0;
         float phase = 0.35 + 0.65 * pow(max(dot(dir, lightD), 0.0), 3.0);
         vec3 shaft = mix(mix(vec3(0.05, 0.08, 0.15), vec3(0.16, 0.02, 0.01), bloodAmount()), vec3(0.15, 0.12, 0.07), day);
-        col += shaft * lit * phase * (reach / shadowDistance) * outside * (1.0 - rainStrength) * SHAFT_STRENGTH * 0.8;
+        col += shaft * lit * phase * (reach / shadowDistance) * outside * (1.0 - rainStrength) * SHAFT_STRENGTH * 0.8 * shaftAir;
     }
 #endif
 
@@ -248,8 +261,23 @@ void main() {
             // low sun gives the strongest, warmest beams
             vec3 beam = isSun ? mix(vec3(0.58, 0.48, 0.29), vec3(0.92, 0.50, 0.17), duskAmount())
                               : mix(vec3(0.08, 0.13, 0.24), vec3(0.22, 0.03, 0.02), bloodAmount());
-            col += beam * themeTint() * open * power * (isSky ? 0.18 : 1.0) * SHAFT_STRENGTH * (1.0 - 0.5 * luma(col));
+            col += beam * themeTint() * open * power * (isSky ? 0.18 : 1.0) * SHAFT_STRENGTH * (1.0 - 0.5 * luma(col)) * shaftAir;
         }
+    }
+#endif
+
+#if defined(LIVING_SHAFTS) && SHAFTS > 0 && !defined(NETHER) && !defined(END)
+    // under water: rays fanning down from where the sun is
+    if (isEyeInWater == 1 && sunHeight() > 0.0) {
+        vec3 sunD = sunDirWorld();
+        vec3 side = normalize(cross(sunD, vec3(0.0, 0.0, 1.0)));
+        vec3 other = cross(sunD, side);
+        vec2 around = vec2(dot(dir, side), dot(dir, other));
+        around /= max(length(around), 0.001);
+        float rays = noise(around * 7.0 + frameTimeCounter * 0.22) * noise(around * 13.0 - frameTimeCounter * 0.17 + 5.0);
+        float toward = max(dot(dir, sunD), 0.0);
+        col += vec3(0.20, 0.42, 0.46) * smoothstep(0.12, 0.62, rays) * toward * toward
+             * dayAmount() * outdoorAmount() * (1.0 - rainStrength) * SHAFT_STRENGTH * 0.7;
     }
 #endif
 

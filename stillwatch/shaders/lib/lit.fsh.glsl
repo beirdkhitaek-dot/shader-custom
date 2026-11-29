@@ -141,7 +141,7 @@ void main() {
     vec3 moonCol = vec3(0.16, 0.23, 0.40);
 #endif
     // snow and sand bounce more light around
-    skyAmb *= 1.0 + (0.08 * inSnow + 0.05 * inDry) * day;
+    skyAmb *= 1.0 + (0.08 * IN_SNOW + 0.05 * IN_DRY) * day;
     light += skyAmb * sky * sky * (0.72 + 0.28 * Nw.y) * (1.0 - 0.22 * rainStrength);
 
     vec3 direct = mix(moonCol, sunCol * SUN_STRENGTH, day) * smoothstep(0.0, 0.12, abs(sunHeight()));
@@ -208,14 +208,14 @@ void main() {
         slope += (vec2(noise(q * 1.9 + vec2(t * 0.7, t * 0.4)), noise(q * 2.4 - vec2(t * 0.5, t * 0.8))) - 0.5) * 0.085;
 #endif
         // rough seas in ocean storms, flat in swamps
-        slope *= WAVE_HEIGHT * (1.0 + 1.6 * clamp(seaStormAmount(), 0.0, 1.0) + 0.25 * inOcean) * (1.0 - 0.55 * inSwamp);
+        slope *= WAVE_HEIGHT * (1.0 + 1.6 * clamp(seaStormAmount(), 0.0, 1.0) + 0.25 * IN_OCEAN) * (1.0 - 0.55 * IN_SWAMP);
         // calmer far away, so distant reflections don't sparkle
         slope *= mix(1.0, 0.35, smoothstep(12.0, 70.0, away));
 #ifndef WATER_WAVES
         slope = vec2(0.0);
 #endif
 #ifdef RAIN_RIPPLES
-        float rain = rainStrength * (1.0 - inSnow) * (1.0 - inDry) * skyAccess;
+        float rain = rainStrength * (1.0 - IN_SNOW) * (1.0 - IN_DRY) * skyAccess;
         if (rain > 0.01 && away < 24.0) {
             vec2 g = q * 1.4;
             vec2 cell = floor(g);
@@ -262,8 +262,8 @@ void main() {
         shallow = mix(shallow, vec3(0.16, 0.27, 0.31), inColdSea * 0.65);
         deepCol = mix(deepCol, vec3(0.045, 0.105, 0.165), inColdSea * 0.65);
         // swamps are muddy, storms turn the sea grey
-        shallow = mix(shallow, vec3(0.20, 0.24, 0.12), inSwamp * 0.6);
-        deepCol = mix(deepCol, vec3(0.09, 0.12, 0.06), inSwamp * 0.6);
+        shallow = mix(shallow, vec3(0.20, 0.24, 0.12), IN_SWAMP * 0.6);
+        deepCol = mix(deepCol, vec3(0.09, 0.12, 0.06), IN_SWAMP * 0.6);
         deepCol = mix(deepCol, vec3(0.07, 0.11, 0.14), rainStrength * 0.6);
         vec3 body = mix(shallow, deepCol, murk) * max(light, vec3(0.08));
         float k = clamp(fres + 0.04, 0.0, 1.0) * sky;
@@ -288,7 +288,7 @@ void main() {
 #endif
 
 #if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER)
-    float wet = wetness * (1.0 - inSnow) * (1.0 - inDry) * skyAccess * smoothstep(0.5, 0.9, Nw.y) * (1.0 - step(0.9, softLight));
+    float wet = wetness * (1.0 - IN_SNOW) * (1.0 - IN_DRY) * skyAccess * smoothstep(0.5, 0.9, Nw.y) * (1.0 - step(0.9, softLight));
     albedo.rgb *= 1.0 - 0.25 * wet;
 #endif
 #if !defined(NETHER) && !defined(END) && !defined(IS_WATER)

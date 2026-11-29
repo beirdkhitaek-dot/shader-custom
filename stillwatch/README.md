@@ -1,6 +1,16 @@
-# Stillwatch v4.3.0-beta1 - Winter Update
+# Stillwatch v4.5.0-beta1 - Living Light
 
 A Minecraft shader for Iris, made to run on phones.
+
+## New in v4.5.0
+
+- **Living Light**: beams are stronger with a low sun, in damp places and after rain, drift slowly, and appear under water.
+- Wind gusts travel across plants, which lean in storms. New **Wind Strength** slider.
+- Using a mod that already sways plants? Turn **Waving Plants** off.
+
+## New in v4.4.0
+
+- Works with the optional **Stillwatch Link** mod (Forge 1.20.1): biomes blend by distance.
 
 ## New in v4.3.0
 
@@ -34,7 +44,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.3.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v4.5.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.
