@@ -38,12 +38,18 @@ jobs:
                       if 'sodium' in dep['files'][0]['filename']:
                           return dep['version_number']
               return modrinth('sodium')
+          def modrinth_id(slug):
+              q = urllib.parse.urlencode({'game_versions': '["1.20.1"]', 'loaders': '["fabric"]'})
+              v = get(f'https://api.modrinth.com/v2/project/{slug}/version?{q}')
+              v.sort(key=lambda x: (x['version_type'] == 'release', x['date_published']), reverse=True)
+              print(slug, v[0]['version_number'], [f['filename'] for f in v[0]['files']], v[0]['loaders'])
+              return v[0]['id']
           lines = [
               'loader_version=' + get('https://meta.fabricmc.net/v2/versions/loader')[0]['version'],
               'iris_version=' + modrinth('iris'),
               'sodium_version=' + sodium_for_iris(),
-              'bop_version=' + modrinth('biomes-o-plenty'),
-              'tb_version=' + modrinth('terrablender'),
+              'bop_version=' + modrinth_id('biomes-o-plenty'),
+              'tb_version=' + modrinth_id('terrablender'),
               'fapi_version=' + modrinth('fabric-api'),
               'org.gradle.jvmargs=-Xmx2G',
           ]
