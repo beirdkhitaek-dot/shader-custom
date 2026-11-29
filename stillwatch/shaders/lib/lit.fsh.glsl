@@ -114,6 +114,8 @@ void main() {
     floorAmt += 0.040 * float(NIGHT_VISION) * clamp(1.0 - length(viewPos) / 16.0, 0.0, 1.0);
 #if STYLE != 1
     floorAmt = floorAmt * 1.6 + 0.05;
+#else
+    floorAmt = floorAmt * 1.25 + 0.015;
 #endif
     floorAmt *= 1.0 - 0.75 * sky * day;
     vec3 light = vec3(0.80, 0.92, 1.10) * floorAmt * (0.82 + 0.18 * Nw.y);
@@ -226,7 +228,7 @@ void main() {
         glint = pow(max(dot(r, lightD), 0.0), 160.0) * shadow * skyAccess * (1.0 - rainStrength);
 
         // the water's own colour comes from the biome (turquoise seas, green swamps)
-        vec3 tint = max(mix(vec3(luma(glcolor.rgb)), glcolor.rgb, 1.35), 0.0);
+        vec3 tint = max(mix(vec3(luma(glcolor.rgb)), glcolor.rgb, 0.95), 0.0);
         float thickness = 3.0;
 #ifdef WATER_DEPTH
         vec2 at = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
@@ -239,8 +241,12 @@ void main() {
         vec3 deepCol = tint * vec3(0.10, 0.22, 0.24);
 #else
         vec3 shallow = tint * vec3(0.55, 0.85, 0.80) + vec3(0.02, 0.10, 0.07);
-        vec3 deepCol = tint * vec3(0.22, 0.42, 0.62);
+        vec3 deepCol = tint * vec3(0.24, 0.40, 0.48) + vec3(0.0, 0.02, 0.03);
 #endif
+        shallow = mix(shallow, vec3(0.08, 0.50, 0.48), inWarmSea * 0.45);
+        deepCol = mix(deepCol, vec3(0.02, 0.22, 0.34), inWarmSea * 0.45);
+        shallow = mix(shallow, vec3(0.16, 0.27, 0.31), inColdSea * 0.65);
+        deepCol = mix(deepCol, vec3(0.045, 0.105, 0.165), inColdSea * 0.65);
         // swamps are muddy, storms turn the sea grey
         shallow = mix(shallow, vec3(0.20, 0.24, 0.12), inSwamp * 0.6);
         deepCol = mix(deepCol, vec3(0.09, 0.12, 0.06), inSwamp * 0.6);
@@ -249,7 +255,12 @@ void main() {
         float k = clamp(fres + 0.04, 0.0, 1.0) * sky;
         vec3 col = mix(body, refl, k) + mix(vec3(0.27, 0.33, 0.45), vec3(1.00, 0.90, 0.70), day) * glint;
         // foam on wave crests during sea storms
-        float foam = smoothstep(0.80, 0.95, noise(q * 0.55 + vec2(t * 0.5, t * 0.3))) * clamp(seaStormAmount(), 0.0, 1.0);
+        float foam = 0.0;
+        if (seaStormAmount() > 0.01) {
+            float patch0 = smoothstep(0.58, 0.85, noise(q * vec2(0.22, 0.5) + vec2(t * 0.3, t * 0.2)));
+            float grain0 = smoothstep(0.45, 0.80, noise(q * 2.7 - vec2(t * 0.6, 0.0)));
+            foam = patch0 * grain0 * clamp(seaStormAmount(), 0.0, 1.0) * (1.0 - smoothstep(24.0, 72.0, length(viewPos)));
+        }
         col = mix(col, vec3(0.75, 0.80, 0.84) * max(light, vec3(0.1)), foam * 0.7);
         float alpha = clamp(mix(0.30, 0.92, murk) / WATER_CLARITY + 0.55 * fres + glint + foam, 0.18, 1.0);
 #ifdef WATER_DEPTH
@@ -272,6 +283,10 @@ void main() {
     albedo.rgb = mix(albedo.rgb, vec3(0.88, 0.91, 0.96), frost * 0.35);
 #endif
     vec3 lit = albedo.rgb * light;
+#if !defined(NETHER) && !defined(END)
+    float dim = (1.0 - day) * (1.0 - smoothstep(0.1, 0.7, lmcoord.x));
+    lit = mix(lit, luma(lit) * vec3(0.82, 0.96, 1.28), dim * 0.45);
+#endif
     vec3 over = max(lit - 0.72, 0.0);
     lit = min(lit, vec3(0.72)) + 0.28 * (1.0 - exp(-over / 0.28));
     float bright = max(albedo.r, max(albedo.g, albedo.b));

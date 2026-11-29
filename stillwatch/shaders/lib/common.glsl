@@ -13,6 +13,8 @@ uniform float inSnow;
 uniform float inDry;
 uniform float inOcean;
 uniform float inLush;
+uniform float inWarmSea;
+uniform float inColdSea;
 
 float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -61,6 +63,7 @@ vec3 themeTint() {
 #else
     vec3 t = vec3(0.86, 0.98, 1.10);
 #endif
+    t /= mix(1.0, max(luma(t), 0.2), 0.7);
     return mix(vec3(1.0), t, THEME_STRENGTH);
 #else
     return vec3(1.0);
@@ -117,7 +120,7 @@ vec3 skyBase(vec3 dir) {
     c *= mix(vec3(1.0), vec3(0.90, 1.04, 0.94), inLush * low);
 #endif
     c = mix(c, vec3(0.78, 0.82, 0.88) * lit, clamp(blizzardAmount(), 0.0, 1.0));
-    c = mix(c, vec3(0.74, 0.55, 0.32) * lit, clamp(sandAmount(), 0.0, 1.0));
+    c = mix(c, vec3(0.68, 0.50, 0.30) * lit, clamp(sandAmount(), 0.0, 1.0));
     c = mix(c, vec3(0.26, 0.33, 0.39) * lit, clamp(seaStormAmount() * 0.6, 0.0, 1.0));
     c = mix(c, vec3(0.24, 0.31, 0.20) * lit, clamp(swampRainAmount() * 0.7, 0.0, 1.0));
     return c * themeTint();

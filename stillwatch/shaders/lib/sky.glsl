@@ -29,7 +29,7 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
     sky += vec3(0.55, 0.55, 0.46) * (pow(toSun, 600.0) + 0.10 * pow(toSun, 12.0)) * day * clear;
 #else
     vec3 sunTint = mix(vec3(1.0, 0.94, 0.80), vec3(1.0, 0.62, 0.30), dusk);
-    sky += sunTint * (smoothstep(0.99920, 0.99955, toSun) + 0.35 * pow(toSun, 350.0) + 0.12 * pow(toSun, 14.0))
+    sky += sunTint * (smoothstep(0.99920, 0.99955, toSun) + 0.28 * pow(toSun, 350.0) + mix(0.12, 0.04, dusk) * pow(toSun, 14.0))
          * smoothstep(-0.08, 0.02, sunD.y) * clear;
 #endif
 
@@ -41,7 +41,7 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
     if (full && dir.y > 0.0 && night > 0.0) {
         vec2 cell = floor(dir.xz / (dir.y + 0.4) * 190.0);
         float stars = step(0.995, hash(cell)) * (0.55 + 0.45 * sin(frameTimeCounter * 1.7 + hash(cell + 7.0) * 40.0));
-        sky += vec3(0.70, 0.78, 0.95) * stars * night * smoothstep(0.05, 0.35, up);
+        sky += vec3(0.70, 0.78, 0.95) * stars * night * night * night * smoothstep(0.05, 0.35, up);
     }
     float disc = smoothstep(0.99855, 0.99885, toMoon);
     if (disc > 0.0) {
@@ -95,7 +95,7 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
     }
 #endif
     // heavy weather swallows the sky
-    float swallow = clamp(blizzardAmount() + sandAmount(), 0.0, 0.92);
+    float swallow = clamp(blizzardAmount() + sandAmount(), 0.0, 0.88);
     sky = mix(sky, mist, swallow);
     return mix(mist, sky, outdoorAmount());
 #endif

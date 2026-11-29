@@ -38,7 +38,7 @@ const bool colortex5Clear = false;
 varying vec2 texcoord;
 
 // blowing snow or sand: two layers of drifting specks around the view
-float drifting(vec3 dir, float dist, float speed, float fall, float stretch) {
+float drifting(vec3 dir, float dist, float speed, float fall, float stretch, vec2 shape) {
     float sum = 0.0;
     for (int i = 0; i < 2; i++) {
         float scale = 14.0 + float(i) * 12.0;
@@ -49,7 +49,7 @@ float drifting(vec3 dir, float dist, float speed, float fall, float stretch) {
         g.y += sin(g.x * 0.7 + float(i) * 2.0) * 0.4;
         vec2 cell = floor(g);
         vec2 at = vec2(hash(cell + 3.0), hash(cell + 8.0)) * 0.6 + 0.2;
-        vec2 d = (fract(g) - at) * vec2(stretch, 1.0);
+        vec2 d = (fract(g) - at) * shape;
         sum += step(0.55, hash(cell)) * smoothstep(0.17, 0.03, length(d)) * (1.0 - float(i) * 0.35);
     }
     return sum * (1.0 - smoothstep(0.75, 0.95, abs(dir.y)));
@@ -135,7 +135,7 @@ void main() {
 #endif
         float amount = max(dist - start, 0.0) * perBlock * FOG_DENSITY;
         // biome storms close the view right in
-        float storm = blizzardAmount() * 0.050 + sandAmount() * 0.040 + swampRainAmount() * 0.018
+        float storm = blizzardAmount() * 0.045 + sandAmount() * 0.022 + swampRainAmount() * 0.018
                     + downpourAmount() * 0.012 + seaStormAmount() * 0.008;
         amount += max(dist - 3.0, 0.0) * storm * outside;
 
@@ -176,17 +176,18 @@ void main() {
             col = mix(col, fogCol * (1.0 + 0.25 * (1.0 - day)) + vec3(0.015, 0.020, 0.028) * outside, ground);
             float fog = 1.0 - exp(-amount);
             // always hide the edge of the loaded world
-            fog = max(fog, smoothstep(far * 0.68, far * 0.98, dist));
+            float side = max(length(rel.xz), abs(rel.y));
+            fog = max(fog, smoothstep(far * 0.62, far * 0.92, side));
             col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
         }
 #ifdef BIOME_WEATHER
         float snowing = clamp(blizzardAmount(), 0.0, 1.5) * outside;
         if (snowing > 0.01) {
-            col = mix(col, vec3(0.92, 0.95, 1.00) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 9.0, 3.0, 1.6) * snowing, 0.0, 0.85));
+            col = mix(col, vec3(0.92, 0.95, 1.00) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 9.0, 3.0, 1.6, vec2(1.3, 1.1)) * snowing, 0.0, 0.85));
         }
         float sanding = clamp(sandAmount(), 0.0, 1.5) * outside;
         if (sanding > 0.01) {
-            col = mix(col, vec3(0.86, 0.68, 0.42) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 14.0, 0.6, 3.5) * sanding, 0.0, 0.80));
+            col = mix(col, vec3(0.62, 0.45, 0.25) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 14.0, 0.6, 3.5, vec2(0.55, 3.2)) * sanding, 0.0, 0.55));
             col = mix(col, fogCol, 0.12 * sanding * (0.6 + 0.4 * noise(vec2(atan(dir.z, dir.x) * 3.0 + frameTimeCounter * 1.5, dir.y * 4.0))));
         }
 #endif
@@ -278,7 +279,9 @@ void main() {
 #if STYLE == 1
     float target = clamp(pow(0.16 / (seen + 0.02), 0.35), 0.88, 1.0 + 0.30 * AUTO_STRENGTH);
 #else
-    float target = clamp(pow(0.38 / (seen + 0.02), 0.45), 1.0 - 0.16 * AUTO_STRENGTH, 1.0 + 0.65 * AUTO_STRENGTH);
+    // dark places get help; an open night sky should still feel like night
+    float boost = mix(0.12, 0.65, max(day, 1.0 - outside)) * (1.0 - 0.7 * rainStrength * outside);
+    float target = clamp(pow(0.38 / (seen + 0.02), 0.45), 1.0 - 0.16 * AUTO_STRENGTH, 1.0 + boost * AUTO_STRENGTH);
 #endif
     target = mix(1.0, target, min(AUTO_STRENGTH, 1.0));
     float last = unpackValue(texture2D(colortex5, vec2(0.5)).rg);
