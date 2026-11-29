@@ -43,4 +43,5 @@ j.write_text(t)
 
 b = root / 'build.gradle'
 s = b.read_text().replace('minecraft:1.21.11', 'minecraft:1.20.1').replace('options.release = 21', 'options.release = 17')
+s = s.replace("jvmArgs.add('-Xmx3G')", "jvmArgs.add('-Xmx3G')\n    jvmArgs.add('-Dsodium.checks.issue2561=false')")
 b.write_text(s)
