@@ -16,7 +16,6 @@ uniform float viewHeight;
 
 uniform sampler2D texture;
 #if defined(WET_GROUND) && !defined(IS_WATER)
-uniform float wetness;
 uniform vec3 cameraPosition;
 #endif
 #if defined(SHADOWS) && !defined(NETHER) && !defined(END)
@@ -75,6 +74,13 @@ void main() {
     if (albedo.a < 0.1) discard;
 #endif
     albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);
+#ifdef PARTICLES
+    // rain splashes are pure blue and stick out like squares in dim places
+    if (rainStrength > 0.01 && albedo.b > 1.5 * albedo.g && albedo.b > 2.0 * albedo.r) {
+        albedo.rgb = mix(albedo.rgb, luma(albedo.rgb) * vec3(1.10, 1.25, 1.45), 0.85 * rainStrength);
+        albedo.a *= 1.0 - 0.45 * rainStrength;
+    }
+#endif
 
     vec3 N = length(normalView) > 0.1 ? normalize(normalView) : normalize(upPosition);
     vec3 Nw = mat3(gbufferModelViewInverse) * N;

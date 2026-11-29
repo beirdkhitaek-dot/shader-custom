@@ -1,6 +1,20 @@
-# Stillwatch v4.1.1-beta1 - Weather Fix
+# Stillwatch v4.2.0-beta1 - Natural Blend
 
 A Minecraft shader for Iris, made to run on phones.
+
+## New in v4.2.0
+
+- Moving between biomes now blends over several seconds instead of switching at once.
+- **Distance Haze**: far land turns a little softer and bluer on clear days.
+- **Rainbow After Rain**: faint, opposite a low sun (morning or late afternoon).
+- The ground stays wet longer after rain.
+- Rain splashes no longer look like bright blue squares.
+- Modded swamps and oceans are recognised when the mod labels them that way.
+
+## Changed in v4.1.2
+
+- Storms redone as soft haze: no more flying dashes or specks on screen, and no solid orange sky. Snow still falls as the game draws it.
+- New **Sandstorm** slider in Weather and Fog (0 turns it off).
 
 ## Fixed in v4.1.1
 - Blizzard, sandstorm and jungle mist now work on Minecraft 1.20.1 (Oculus).
@@ -14,7 +28,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.1.1-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v4.2.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.

@@ -133,6 +133,7 @@ public class Shots implements ClientModInitializer {
         shot("33_fog_off", 6000, "clear");
 
         style("");
+        blendAndRainbow();
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");
@@ -143,6 +144,25 @@ public class Shots implements ClientModInitializer {
 
     private void client(Runnable r) {
         mc().submit(r).join();
+    }
+
+    private void blendAndRainbow() {
+        style("");
+        go(Biomes.SNOWY_PLAINS, 5, 5);
+        shot("40_blend_snow_storm", 6000, "thunder");
+        hop(Biomes.DESERT, 5, 5);
+        take("41_blend_just_arrived");
+        wait(500);
+        take("42_blend_finished");
+        go(Biomes.PLAINS, 12, 0);
+        cmd("execute at @p run tp @p ~ ~ ~ 90 -18");
+        cmd("time set 1500");
+        cmd("weather rain");
+        wait(600);
+        cmd("weather clear");
+        wait(140);
+        take("43_rainbow");
+        wait(100);
     }
 
     private MinecraftServer server() {
@@ -173,8 +193,11 @@ public class Shots implements ClientModInitializer {
         }
     }
 
+    private String lastStyle = "";
+
     /** Writes the shader's option file and reloads the pack. */
     private void style(String options) {
+        lastStyle = options;
         client(() -> {
             try {
                 Path dir = mc().gameDirectory.toPath().resolve("shaderpacks");
@@ -189,7 +212,14 @@ public class Shots implements ClientModInitializer {
         wait(20);
     }
 
+    /** Teleports, then reloads the pack so slow biome blending starts finished. */
     private void go(ResourceKey<Biome> biome, int height, int pitch) {
+        hop(biome, height, pitch);
+        style(lastStyle);
+    }
+
+    /** Teleports and leaves the shader running, so the blend can be seen. */
+    private void hop(ResourceKey<Biome> biome, int height, int pitch) {
         cmd("execute in minecraft:overworld run tp @a 0 120 0");
         wait(10);
         MinecraftServer server = server();
