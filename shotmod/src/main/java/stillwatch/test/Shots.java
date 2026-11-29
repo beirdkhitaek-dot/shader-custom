@@ -86,6 +86,15 @@ public class Shots implements ClientModInitializer {
         cmd("execute at @p run setblock ~2 ~-1 ~2 minecraft:torch");
         shot("16_room_torch", 6000, "clear");
 
+        go(Biomes.WARM_OCEAN, -3, 5);
+        shot("25_underwater", 6000, "clear");
+        go(Biomes.PLAINS, 6, 8);
+        cmd("execute at @p run fill ~-4 ~-30 ~-4 ~4 ~-22 ~4 minecraft:stone hollow");
+        cmd("execute at @p run setblock ~3 ~-29 ~3 minecraft:torch");
+        cmd("execute at @p run tp @p ~ ~-28 ~ 30 10");
+        wait(60);
+        shot("26_cave_torch", 6000, "clear");
+
         style("STYLE=1\nHORROR_THEME=1\n");
         go(Biomes.PLAINS, 6, 8);
         shot("17_horror_red_night", 18000, "clear");
@@ -168,7 +177,8 @@ public class Shots implements ClientModInitializer {
                 System.out.println("STILLWATCH-TEST: no biome " + biome);
                 return;
             }
-            BlockPos p = found.getFirst();
+            BlockPos p = inside(level, found.getFirst(), biome);
+            System.out.println("STILLWATCH-TEST: " + biome + " at " + p);
             level.getChunk(p.getX() >> 4, p.getZ() >> 4);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
@@ -176,6 +186,28 @@ public class Shots implements ClientModInitializer {
         }).join();
         wait(60);
         waitForChunks();
+    }
+
+    /** Moves away from the border of a biome so the view really shows it. */
+    private BlockPos inside(ServerLevel level, BlockPos from, ResourceKey<Biome> biome) {
+        BlockPos best = from;
+        int bestScore = -1;
+        for (int dx = -192; dx <= 192; dx += 32) {
+            for (int dz = -192; dz <= 192; dz += 32) {
+                BlockPos c = new BlockPos(from.getX() + dx, 70, from.getZ() + dz);
+                int score = 0;
+                for (int ox = -48; ox <= 48; ox += 24) {
+                    for (int oz = -48; oz <= 48; oz += 24) {
+                        if (level.getUncachedNoiseBiome((c.getX() + ox) >> 2, 17, (c.getZ() + oz) >> 2).is(biome)) score++;
+                    }
+                }
+                if (level.getUncachedNoiseBiome(c.getX() >> 2, 17, c.getZ() >> 2).is(biome) && score > bestScore) {
+                    bestScore = score;
+                    best = c;
+                }
+            }
+        }
+        return best;
     }
 
     private void waitForChunks() {
