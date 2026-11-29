@@ -5,7 +5,97 @@ on:
 permissions:
   contents: write
 jobs:
+  legacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.4.1' }
+      - name: Switch the test mod to 1.20.1
+        run: python3 shotmod/make_legacy.py shotmod
+      - name: Look up versions
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          def get(u):
+              req = urllib.request.Request(u, headers={'User-Agent': 'stillwatch-test'})
+              return json.load(urllib.request.urlopen(req))
+          def modrinth(slug):
+              q = urllib.parse.urlencode({'game_versions': '["1.20.1"]', 'loaders': '["fabric"]'})
+              v = get(f'https://api.modrinth.com/v2/project/{slug}/version?{q}')
+              v.sort(key=lambda x: (x['version_type'] == 'release', x['date_published']), reverse=True)
+              return v[0]['version_number']
+          def sodium_for_iris():
+              q = urllib.parse.urlencode({'game_versions': '["1.20.1"]', 'loaders': '["fabric"]'})
+              v = get(f'https://api.modrinth.com/v2/project/iris/version?{q}')
+              v.sort(key=lambda x: (x['version_type'] == 'release', x['date_published']), reverse=True)
+              for d in v[0]['dependencies']:
+                  if d.get('version_id'):
+                      dep = get('https://api.modrinth.com/v2/version/' + d['version_id'])
+                      if 'sodium' in dep['files'][0]['filename']:
+                          return dep['version_number']
+              return modrinth('sodium')
+          lines = [
+              'loader_version=' + get('https://meta.fabricmc.net/v2/versions/loader')[0]['version'],
+              'iris_version=' + modrinth('iris'),
+              'sodium_version=' + sodium_for_iris(),
+              'org.gradle.jvmargs=-Xmx2G',
+          ]
+          print('\n'.join(lines))
+          open('shotmod/gradle.properties', 'w').write('\n'.join(lines) + '\n')
+          PY
+      - name: Install the shader into the test game
+        run: |
+          mkdir -p shotmod/run/shaderpacks shotmod/run/config
+          (cd stillwatch && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
+          printf 'shaderPack=Stillwatch.zip\nenableShaders=false\n' > shotmod/run/config/iris.properties
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\nenableVsync:false\n' > shotmod/run/options.txt
+      - name: Make the test world with a vanilla server
+        run: |
+          mkdir server && cd server
+          url=$(curl -sf https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[]|select(.id=="1.20.1").url')
+          curl -sf "$(curl -sf "$url" | jq -r .downloads.server.url)" -o server.jar
+          echo eula=true > eula.txt
+          printf 'level-name=shots\nlevel-seed=8675309\nonline-mode=false\ngamemode=spectator\nview-distance=6\n' > server.properties
+          mkfifo in
+          (java -Xmx2G -jar server.jar nogui < in > server.log 2>&1 &)
+          exec 3> in
+          for i in $(seq 120); do grep -q 'Done (' server.log && break; sleep 5; done
+          grep 'Done (' server.log
+          echo stop >&3
+          for i in $(seq 60); do pgrep -f server.jar >/dev/null || break; sleep 2; done
+          mkdir -p ../shotmod/run/saves && cp -r shots ../shotmod/run/saves/
+      - name: Play and take screenshots
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+          cd shotmod
+          set -o pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 2400 gradle shots --stacktrace --no-daemon 2>&1 | tee ../game.log
+      - name: Save screenshots and log to a results branch
+        if: always()
+        run: |
+          mkdir -p out
+          find shotmod -path '*screenshots/*.png' -exec cp {} out/ \; || true
+          cp game.log out/ 2>/dev/null || true
+          cp shotmod/gradle.properties out/versions.txt 2>/dev/null || true
+          cd out
+          git init -q -b results-1201
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Screenshots for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" results-1201
+      - name: Check the log for shader errors
+        if: always()
+        run: |
+          grep -n 'STILLWATCH-TEST' game.log || true
+          grep -q 'took 09_your' game.log
+          ! grep -nE 'Failed to resolve uniform|STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
   shots:
+    needs: legacy
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -81,17 +171,17 @@ jobs:
         run: |
           grep -n 'STILLWATCH-TEST' game.log || true
           grep -q 'took 24_end' game.log
-          ! grep -nE 'STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
+          ! grep -nE 'Failed to resolve uniform|STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=v4.1.0-beta2
+          VERSION=v4.1.1-beta1
           TAG=stillwatch-$VERSION
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
           sudo apt-get install -y -q imagemagick
           (cd stillwatch && zip -qr "../Stillwatch-$VERSION.zip" LICENSE README.md shaders)
           montage out/0[1-9]*.png out/1*.png out/2*.png out/3*.png -tile 3x -geometry 570x320+3+3 -quality 88 "Stillwatch-$VERSION-screenshots.jpg"
           gh release create "$TAG" "Stillwatch-$VERSION.zip" "Stillwatch-$VERSION-screenshots.jpg" \
-            --title "Stillwatch $VERSION - Fog and Light" --notes-file release-notes.md \
+            --title "Stillwatch $VERSION - Weather Fix" --notes-file release-notes.md \
             --target "$GITHUB_SHA" --latest=false

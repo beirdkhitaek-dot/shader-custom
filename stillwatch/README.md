@@ -1,8 +1,11 @@
-# Stillwatch v4.1.0-beta2 - Fog and Light
+# Stillwatch v4.1.1-beta1 - Weather Fix
 
 A Minecraft shader for Iris, made to run on phones.
 
-## What's new in v4.1.0
+## Fixed in v4.1.1
+- Blizzard, sandstorm and jungle mist now work on Minecraft 1.20.1 (Oculus).
+
+## Added in v4.1.0
 - **Light shafts** that work without shadows, so the Phone profile has them too.
   You see them when looking toward a low sun or moon behind trees or hills.
 - **A full Fog menu:** amount, start distance, thickest fog, day, night, morning,
@@ -11,7 +14,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.1.0-beta2.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v4.1.1-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.
