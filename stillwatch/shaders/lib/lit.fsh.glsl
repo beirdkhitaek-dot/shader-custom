@@ -115,7 +115,7 @@ void main() {
 #if STYLE != 1
     floorAmt = floorAmt * 1.6 + 0.05;
 #else
-    floorAmt = floorAmt * 1.25 + 0.015;
+    floorAmt = floorAmt * 1.7 + 0.03;
 #endif
     floorAmt *= 1.0 - 0.75 * sky * day;
     vec3 light = vec3(0.80, 0.92, 1.10) * floorAmt * (0.82 + 0.18 * Nw.y);
@@ -235,7 +235,7 @@ void main() {
         vec4 floorPos = gbufferProjectionInverse * vec4(vec3(at, texture2D(depthtex1, at).r) * 2.0 - 1.0, 1.0);
         thickness = max(length(floorPos.xyz / floorPos.w) - length(viewPos), 0.0);
 #endif
-        float murk = 1.0 - exp(-thickness * 0.28 / WATER_CLARITY);
+        float murk = 1.0 - exp(-thickness * 0.14 / WATER_CLARITY);
 #if STYLE == 1
         vec3 shallow = tint * vec3(0.30, 0.50, 0.50);
         vec3 deepCol = tint * vec3(0.10, 0.22, 0.24);
@@ -262,7 +262,7 @@ void main() {
             foam = patch0 * grain0 * clamp(seaStormAmount(), 0.0, 1.0) * (1.0 - smoothstep(24.0, 72.0, length(viewPos)));
         }
         col = mix(col, vec3(0.75, 0.80, 0.84) * max(light, vec3(0.1)), foam * 0.7);
-        float alpha = clamp(mix(0.30, 0.92, murk) / WATER_CLARITY + 0.55 * fres + glint + foam, 0.18, 1.0);
+        float alpha = clamp(mix(0.28, 0.86, murk) / WATER_CLARITY + 0.55 * fres + glint + foam, 0.18, 1.0);
 #ifdef WATER_DEPTH
         float edge = (1.0 - smoothstep(0.0, 0.35, thickness)) * (0.5 + 0.5 * sin(thickness * 30.0 - t * 2.0));
         col += vec3(0.20, 0.24, 0.26) * edge * light;

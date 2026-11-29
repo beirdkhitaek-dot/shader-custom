@@ -91,7 +91,7 @@ void main() {
         vec3 deepCol = fogColor * 0.45 + vec3(0.0, 0.015, 0.02);
         float thickness = 0.09;
 #else
-        vec3 deepCol = fogColor * 1.3 + vec3(0.01, 0.05, 0.08);
+        vec3 deepCol = fogColor * 0.75 + vec3(0.0, 0.035, 0.07);
         float thickness = 0.045;
 #endif
         deepCol *= 0.15 + 0.85 * day;
@@ -177,7 +177,7 @@ void main() {
             float fog = 1.0 - exp(-amount);
             // always hide the edge of the loaded world
             float side = max(length(rel.xz), abs(rel.y));
-            fog = max(fog, smoothstep(far * 0.62, far * 0.92, side));
+            fog = max(fog, smoothstep(far * 0.55, far * 0.85, side));
             col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
         }
 #ifdef BIOME_WEATHER

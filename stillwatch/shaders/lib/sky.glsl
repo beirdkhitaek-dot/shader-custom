@@ -24,7 +24,7 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
 
     // sun and its glow
     float toSun = max(dot(dir, sunD), 0.0);
-    sky += vec3(0.55, 0.22, 0.05) * pow(toSun, 6.0) * dusk * (1.0 - up) * clear;
+    sky += vec3(0.26, 0.10, 0.02) * pow(toSun, 6.0) * dusk * (1.0 - up) * clear;
 #if STYLE == 1
     sky += vec3(0.55, 0.55, 0.46) * (pow(toSun, 600.0) + 0.10 * pow(toSun, 12.0)) * day * clear;
 #else
