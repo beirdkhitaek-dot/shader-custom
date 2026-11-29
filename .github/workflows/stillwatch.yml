@@ -50,6 +50,7 @@ jobs:
               'sodium_version=' + sodium_for_iris(),
               'bop_version=' + modrinth_id('biomes-o-plenty'),
               'tb_version=' + modrinth_id('terrablender'),
+              'gc_version=' + modrinth_id('glitchcore'),
               'fapi_version=' + modrinth('fabric-api'),
               'org.gradle.jvmargs=-Xmx2G',
           ]

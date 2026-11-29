@@ -24,5 +24,5 @@ j.write_text(t)
 b = root / 'build.gradle'
 s = b.read_text().replace('dependencies {\n', 'dependencies {\n' + ''.join(
     f'    productionRuntimeMods "maven.modrinth:{slug}:${{{key}}}"\n' for slug, key in
-    (('biomes-o-plenty', 'bop_version'), ('terrablender', 'tb_version'), ('fabric-api', 'fapi_version'))), 1)
+    (('biomes-o-plenty', 'bop_version'), ('glitchcore', 'gc_version'), ('terrablender', 'tb_version'), ('fabric-api', 'fapi_version'))), 1)
 b.write_text(s)
