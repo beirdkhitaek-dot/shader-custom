@@ -79,7 +79,7 @@ float weatherPower() {
 #endif
 }
 float blizzardAmount()  { return weatherPower() * inSnow; }
-float sandAmount()      { return weatherPower() * inDry * (1.0 - inSnow); }
+float sandAmount()      { return min(weatherPower(), 1.0) * inDry * (1.0 - inSnow) * SANDSTORM; }
 float seaStormAmount()  { return weatherPower() * inOcean; }
 float swampRainAmount() { return weatherPower() * inSwamp; }
 float downpourAmount()  { return weatherPower() * inLush; }
@@ -120,7 +120,7 @@ vec3 skyBase(vec3 dir) {
     c *= mix(vec3(1.0), vec3(0.90, 1.04, 0.94), inLush * low);
 #endif
     c = mix(c, vec3(0.78, 0.82, 0.88) * lit, clamp(blizzardAmount(), 0.0, 1.0));
-    c = mix(c, vec3(0.68, 0.50, 0.30) * lit, clamp(sandAmount(), 0.0, 1.0));
+    c = mix(c, vec3(0.60, 0.54, 0.45) * lit, sandAmount() * 0.8);
     c = mix(c, vec3(0.26, 0.33, 0.39) * lit, clamp(seaStormAmount() * 0.6, 0.0, 1.0));
     c = mix(c, vec3(0.24, 0.31, 0.20) * lit, clamp(swampRainAmount() * 0.7, 0.0, 1.0));
     return c * themeTint();

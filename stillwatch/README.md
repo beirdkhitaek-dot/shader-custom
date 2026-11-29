@@ -1,6 +1,11 @@
-# Stillwatch v4.1.1-beta1 - Weather Fix
+# Stillwatch v4.1.2-beta1 - Calmer Storms
 
 A Minecraft shader for Iris, made to run on phones.
+
+## Changed in v4.1.2
+
+- Sandstorm redone: no more flying dashes or solid orange sky, only a light dusty haze.
+- New **Sandstorm** slider in Weather and Fog (0 turns it off).
 
 ## Fixed in v4.1.1
 - Blizzard, sandstorm and jungle mist now work on Minecraft 1.20.1 (Oculus).
@@ -14,7 +19,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.1.1-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v4.1.2-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.

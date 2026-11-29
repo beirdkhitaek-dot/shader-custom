@@ -44,7 +44,7 @@ const bool colortex5Clear = false;
 
 varying vec2 texcoord;
 
-// blowing snow or sand: two layers of drifting specks around the view
+// blowing snow: two layers of drifting specks around the view
 float drifting(vec3 dir, float dist, float speed, float fall, float stretch, vec2 shape) {
     float sum = 0.0;
     for (int i = 0; i < 2; i++) {
@@ -151,9 +151,11 @@ void main() {
 #endif
         float amount = max(dist - start, 0.0) * perBlock * FOG_DENSITY * want;
         // biome storms close the view right in
-        float storm = blizzardAmount() * 0.045 + sandAmount() * 0.022 + swampRainAmount() * 0.018
+        float storm = blizzardAmount() * 0.045 + swampRainAmount() * 0.018
                     + downpourAmount() * 0.012 + seaStormAmount() * 0.008;
         amount += max(dist - 3.0, 0.0) * storm * outside * min(FOG_DENSITY, 1.5);
+        // sand is a thin dusty haze that leaves the nearby ground clear
+        amount += max(dist - 16.0, 0.0) * sandAmount() * 0.016 * outside * min(FOG_DENSITY, 1.5);
 
         // low mist: mornings, swamps, rain, and always in horror
         float low = groundBase + 0.5 * inSwamp + 0.25 * rainStrength;
@@ -204,11 +206,6 @@ void main() {
         float snowing = clamp(blizzardAmount(), 0.0, 1.5) * outside;
         if (snowing > 0.01) {
             col = mix(col, vec3(0.92, 0.95, 1.00) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 9.0, 3.0, 1.6, vec2(1.3, 1.1)) * snowing, 0.0, 0.85));
-        }
-        float sanding = clamp(sandAmount(), 0.0, 1.5) * outside;
-        if (sanding > 0.01) {
-            col = mix(col, vec3(0.62, 0.45, 0.25) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 14.0, 0.6, 3.5, vec2(0.55, 3.2)) * sanding, 0.0, 0.55));
-            col = mix(col, fogCol, 0.12 * sanding * (0.6 + 0.4 * noise(vec2(atan(dir.z, dir.x) * 3.0 + frameTimeCounter * 1.5, dir.y * 4.0))));
         }
 #endif
 #endif

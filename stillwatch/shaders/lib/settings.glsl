@@ -1,4 +1,4 @@
-// Stillwatch v4.1.1-beta1 settings (shown in Shader Options)
+// Stillwatch v4.1.2-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
@@ -29,6 +29,7 @@
 // weather and fog
 #define WEATHER_STRENGTH 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5]
 #define BIOME_WEATHER
+#define SANDSTORM 0.5 // [0.0 0.25 0.5 0.75 1.0]
 #define BIOME_MOODS
 #define MORNING_MIST
 #define DETAILED_MIST

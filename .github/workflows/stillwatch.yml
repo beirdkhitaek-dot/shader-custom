@@ -176,12 +176,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=v4.1.1-beta1
+          VERSION=v4.1.2-beta1
           TAG=stillwatch-$VERSION
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
           sudo apt-get install -y -q imagemagick
           (cd stillwatch && zip -qr "../Stillwatch-$VERSION.zip" LICENSE README.md shaders)
           montage out/0[1-9]*.png out/1*.png out/2*.png out/3*.png -tile 3x -geometry 570x320+3+3 -quality 88 "Stillwatch-$VERSION-screenshots.jpg"
           gh release create "$TAG" "Stillwatch-$VERSION.zip" "Stillwatch-$VERSION-screenshots.jpg" \
-            --title "Stillwatch $VERSION - Weather Fix" --notes-file release-notes.md \
+            --title "Stillwatch $VERSION - Calmer Storms" --notes-file release-notes.md \
             --target "$GITHUB_SHA" --latest=false
