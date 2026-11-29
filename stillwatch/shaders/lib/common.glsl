@@ -121,7 +121,7 @@ vec3 skyBase(vec3 dir) {
     c *= mix(vec3(1.0), vec3(0.90, 1.04, 0.94), inLush * low);
 #endif
     c = mix(c, vec3(0.72, 0.76, 0.83) * lit, clamp(blizzardAmount(), 0.0, 1.0) * 0.75);
-    c = mix(c, vec3(0.58, 0.54, 0.48) * lit, sandAmount() * 0.5);
+    c = mix(c, vec3(0.70, 0.64, 0.53) * lit, sandAmount() * 0.9);
     c = mix(c, vec3(0.26, 0.33, 0.39) * lit, clamp(seaStormAmount() * 0.6, 0.0, 1.0));
     c = mix(c, vec3(0.24, 0.31, 0.20) * lit, clamp(swampRainAmount() * 0.7, 0.0, 1.0));
     return c * themeTint();

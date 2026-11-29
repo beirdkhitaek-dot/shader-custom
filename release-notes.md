@@ -3,6 +3,7 @@
 - **Distance Haze**: far land is a little softer and bluer on clear days.
 - **Rainbow After Rain**: faint, opposite a low sun (morning or late afternoon).
 - The ground stays wet longer after rain.
+- Rain splashes no longer look like bright blue squares.
 - Modded swamps and oceans are recognised when the mod labels them that way.
 - From v4.1.2: storms are soft haze, with a **Sandstorm** slider and no dashes on screen.
 

@@ -101,7 +101,8 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
     if (after > 0.001 && bow > 0.0 && bow < 1.0 && dir.y > 0.0 && sunD.y > 0.0) {
         vec3 hue = clamp(vec3(1.5 - 3.0 * bow, 1.2 - 3.0 * abs(bow - 0.45), 3.0 * bow - 1.2), 0.0, 1.0);
         hue.r += 0.35 * smoothstep(0.8, 1.0, bow);
-        sky += hue * 0.24 * after * sin(bow * 3.14159) * smoothstep(0.0, 0.12, dir.y);
+        float soft = smoothstep(0.0, 0.22, bow) * smoothstep(1.0, 0.78, bow);
+        sky = mix(sky, hue * 0.85 + 0.12, 0.36 * after * soft * smoothstep(0.0, 0.12, dir.y));
     }
 #endif
     // the horizon wears the fog colour, so land and sky always meet cleanly

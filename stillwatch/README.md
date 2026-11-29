@@ -8,6 +8,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Distance Haze**: far land turns a little softer and bluer on clear days.
 - **Rainbow After Rain**: faint, opposite a low sun (morning or late afternoon).
 - The ground stays wet longer after rain.
+- Rain splashes no longer look like bright blue squares.
 - Modded swamps and oceans are recognised when the mod labels them that way.
 
 ## Changed in v4.1.2
