@@ -36,6 +36,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         go(Biomes.SNOWY_TAIGA, 2, 0);
         shot("09_your_settings_blizzard", 6000, "thunder");
         blendAndRainbow();
+        winter();
     }
 
 '''

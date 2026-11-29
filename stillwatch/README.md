@@ -1,6 +1,12 @@
-# Stillwatch v4.2.0-beta1 - Natural Blend
+# Stillwatch v4.3.0-beta1 - Winter Update
 
 A Minecraft shader for Iris, made to run on phones.
+
+## New in v4.3.0
+
+- **Plants are lit properly**: grass and flowers now take light like the ground, and leaves are less black.
+- **Christmas Mode** (off by default): snowy rain, frost, northern lights, cosy lamps.
+- **Potato** profile: the lightest one.
 
 ## New in v4.2.0
 
@@ -28,7 +34,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.2.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v4.3.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.

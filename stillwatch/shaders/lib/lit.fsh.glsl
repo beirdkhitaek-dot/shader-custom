@@ -15,7 +15,7 @@ uniform float viewHeight;
 #endif
 
 uniform sampler2D texture;
-#if defined(WET_GROUND) && !defined(IS_WATER)
+#if (defined(WET_GROUND) || defined(CHRISTMAS)) && !defined(IS_WATER)
 uniform vec3 cameraPosition;
 #endif
 #if defined(SHADOWS) && !defined(NETHER) && !defined(END)
@@ -42,6 +42,7 @@ varying vec4 glcolor;
 varying vec3 viewPos;
 varying vec3 normalView;
 varying float blockFlag;
+varying float softLight;
 
 #ifdef USE_SHADOWS
 float shadowLookup(vec3 sc, float bias) {
@@ -76,7 +77,7 @@ void main() {
     albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);
 #ifdef PARTICLES
     // rain splashes are pure blue and stick out like squares in dim places
-    if (rainStrength > 0.01 && albedo.b > 1.5 * albedo.g && albedo.b > 2.0 * albedo.r) {
+    if (rainStrength > 0.01 && length(viewPos) > 2.5 && albedo.b > 1.5 * albedo.g && albedo.b > 2.0 * albedo.r) {
         albedo.rgb = mix(albedo.rgb, luma(albedo.rgb) * vec3(1.10, 1.25, 1.45), 0.85 * rainStrength);
         albedo.a *= 1.0 - 0.45 * rainStrength;
     }
@@ -88,6 +89,8 @@ void main() {
     float day = dayAmount();
     float blood = bloodAmount();
     float ndl = max(dot(N, L), 0.0);
+    // light shines through leaves, so their far sides are not black
+    if (softLight > 0.25 && softLight < 0.75) ndl = max(ndl, 0.45 * smoothstep(0.0, 0.2, abs(sunHeight())));
     float sky = clamp((lmcoord.y - 0.03) * 1.07, 0.0, 1.0);
     float block = clamp((lmcoord.x - 0.03) * 1.07, 0.0, 1.0);
     float skyAccess = smoothstep(0.75, 0.95, lmcoord.y);
@@ -101,7 +104,7 @@ void main() {
             vec3 sp = (shadowProjection * (shadowModelView * vec4(wp, 1.0))).xyz;
             sp = distortShadow(sp) * 0.5 + 0.5;
             if (sp.x > 0.0 && sp.x < 1.0 && sp.y > 0.0 && sp.y < 1.0 && sp.z < 1.0) {
-                float lit = shadowLookup(sp, 0.0009 + 0.0014 * (1.0 - ndl));
+                float lit = shadowLookup(sp, 0.0009 + 0.0014 * (1.0 - ndl) + 0.0012 * softLight);
                 shadow = mix(lit, 1.0, smoothstep(0.7, 1.0, dxz / shadowDistance));
             }
         }
@@ -163,6 +166,11 @@ void main() {
 #endif
     float b = block * block * flame;
     vec3 torchCol = mix(vec3(0.92, 0.90, 0.88), vec3(1.15, 0.66, 0.28), TORCH_WARMTH);
+#ifdef CHRISTMAS
+    // cosy lamps against a cold outdoors
+    torchCol = vec3(1.28, 0.66, 0.22);
+    light *= mix(vec3(1.0), vec3(0.92, 0.98, 1.10), sky);
+#endif
     vec3 torch = torchCol * TORCH_STRENGTH * b * (0.55 + 0.75 * block) * (1.0 - 0.88 * sky * day);
 
 #ifdef HAND_LIGHT
@@ -280,13 +288,21 @@ void main() {
 #endif
 
 #if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER)
-    float wet = wetness * (1.0 - inSnow) * (1.0 - inDry) * skyAccess * smoothstep(0.5, 0.9, Nw.y);
+    float wet = wetness * (1.0 - inSnow) * (1.0 - inDry) * skyAccess * smoothstep(0.5, 0.9, Nw.y) * (1.0 - step(0.9, softLight));
     albedo.rgb *= 1.0 - 0.25 * wet;
 #endif
 #if !defined(NETHER) && !defined(END) && !defined(IS_WATER)
     // snow settles on open ground during a blizzard
     float frost = clamp(blizzardAmount(), 0.0, 1.0) * skyAccess * smoothstep(0.6, 0.95, Nw.y);
     albedo.rgb = mix(albedo.rgb, vec3(0.88, 0.91, 0.96), frost * 0.35);
+#endif
+#if defined(CHRISTMAS) && !defined(NETHER) && !defined(END) && !defined(IS_WATER) && !defined(IS_ENTITY) && !defined(PARTICLES)
+    // a light dusting of frost on whatever faces the open sky
+    float dust = skyAccess * smoothstep(0.6, 0.95, Nw.y) * (softLight > 0.75 ? 0.35 : 1.0);
+    if (dust > 0.0) {
+        vec2 spot = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xz + cameraPosition.xz;
+        albedo.rgb = mix(albedo.rgb, vec3(0.86, 0.90, 0.97), dust * (0.22 + 0.30 * noise(floor(spot * 8.0) * 0.23)));
+    }
 #endif
     vec3 lit = albedo.rgb * light;
 #if !defined(NETHER) && !defined(END)

@@ -134,6 +134,7 @@ public class Shots implements ClientModInitializer {
 
         style("");
         blendAndRainbow();
+        winter();
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");
@@ -144,6 +145,22 @@ public class Shots implements ClientModInitializer {
 
     private void client(Runnable r) {
         mc().submit(r).join();
+    }
+
+    private void winter() {
+        style("");
+        go(Biomes.PLAINS, 3, 12);
+        shot("50_plants_day", 6000, "clear");
+        style("CHRISTMAS=true\n");
+        shot("51_christmas_day", 6000, "clear");
+        shot("52_christmas_rain", 6000, "rain");
+        cmd("execute at @p run setblock ~3 ~-2 ~3 minecraft:torch");
+        cmd("execute at @p run tp @p ~ ~ ~ 20 -25");
+        shot("53_christmas_night", 18000, "clear");
+        style("SHADOWS=false\nSHAFTS=0\nBLOOM=false\nBOUNCE_LIGHT=false\nHIGH_CLOUDS=false\nFULL_REFLECTIONS=false\nDETAILED_MIST=false\nWATER_DEPTH=false\nWET_GROUND=false\nRAIN_RIPPLES=false\nEYE_HALO=false\nSHADOW_SOFTNESS=0\nCAUSTICS=false\nAUTO_BRIGHTNESS=false\nWAVING_PLANTS=false\nCLOUDS=false\nWATER_WAVES=false\nHAND_LIGHT=false\nMOB_EYES=false\n");
+        cmd("execute at @p run tp @p ~ ~ ~ 30 12");
+        shot("54_potato_day", 6000, "clear");
+        style("");
     }
 
     private void blendAndRainbow() {

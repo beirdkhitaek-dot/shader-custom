@@ -54,6 +54,17 @@ vec3 worldSky(vec3 dir, vec3 fogColorIn, bool full) {
     float m = max(toMoon, 0.0);
     sky += moonCol * (pow(m, 250.0) * 0.20 + pow(m, 14.0) * 0.06) * night;
 
+#ifdef CHRISTMAS
+    // northern lights: slow green and violet curtains
+    if (night > 0.0 && dir.y > 0.05) {
+        vec2 p = dir.xz / (dir.y + 0.25);
+        float bend = noise(p * 0.9 + vec2(frameTimeCounter * 0.02, 0.0));
+        float band = pow(max(1.0 - abs(sin(p.y * 2.2 + bend * 4.0)), 0.0), 5.0);
+        float rays = 0.45 + 0.55 * noise(vec2(p.x * 14.0 + frameTimeCounter * 0.12, p.y * 1.5));
+        vec3 hue = mix(vec3(0.10, 0.85, 0.45), vec3(0.50, 0.20, 0.80), smoothstep(0.35, 0.75, noise(p * 0.5 + 7.0)));
+        sky += hue * band * rays * smoothstep(0.05, 0.30, dir.y) * night * 0.45;
+    }
+#endif
 #ifdef CLOUDS
     if (dir.y > 0.015) {
         float wind = 1.0 + 3.0 * (blizzardAmount() + sandAmount() + seaStormAmount());

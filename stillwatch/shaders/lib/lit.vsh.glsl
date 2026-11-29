@@ -30,6 +30,7 @@ varying vec4 glcolor;
 varying vec3 viewPos;
 varying vec3 normalView;
 varying float blockFlag; // 1 = water, 2 = glows by itself
+varying float softLight; // 1 = plant, 0.5 = leaves
 
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
@@ -83,6 +84,18 @@ void main() {
 #endif
 
     normalView = gl_NormalMatrix * gl_Normal;
+    softLight = 0.0;
+#ifdef IS_TERRAIN
+    // Plants are two crossed sheets that face sideways, so the sun barely
+    // touches them. Light them like the ground they grow on instead.
+    int plant = int(mc_Entity.x + 0.5);
+    bool crossed = abs(gl_Normal.y) < 0.1 && abs(abs(gl_Normal.x) - abs(gl_Normal.z)) < 0.1 && abs(gl_Normal.x) > 0.5;
+    if (plant == 10001 || plant == 10011) softLight = 0.5;
+    if (crossed || plant == 10002 || plant == 10006 || plant == 10007 || (plant >= 10012 && plant <= 10014)) {
+        softLight = 1.0;
+        normalView = mat3(gbufferModelView) * vec3(0.0, 1.0, 0.0);
+    }
+#endif
     viewPos = pos.xyz;
     gl_Position = gl_ProjectionMatrix * pos;
 }

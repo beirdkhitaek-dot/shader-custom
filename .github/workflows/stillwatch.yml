@@ -92,7 +92,7 @@ jobs:
         if: always()
         run: |
           grep -n 'STILLWATCH-TEST' game.log || true
-          grep -q 'took 43_rainbow' game.log
+          grep -q 'took 54_potato' game.log
           ! grep -nE 'Failed to resolve uniform|STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
   shots:
     needs: legacy
@@ -176,12 +176,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=v4.2.0-beta1
+          VERSION=v4.3.0-beta1
           TAG=stillwatch-$VERSION
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
           sudo apt-get install -y -q imagemagick
           (cd stillwatch && zip -qr "../Stillwatch-$VERSION.zip" LICENSE README.md shaders)
-          montage out/0[1-9]*.png out/1*.png out/2*.png out/3*.png out/4*.png -tile 3x -geometry 570x320+3+3 -quality 88 "Stillwatch-$VERSION-screenshots.jpg"
+          montage out/0[1-9]*.png out/1*.png out/2*.png out/3*.png out/4*.png out/5*.png -tile 3x -geometry 570x320+3+3 -quality 88 "Stillwatch-$VERSION-screenshots.jpg"
           gh release create "$TAG" "Stillwatch-$VERSION.zip" "Stillwatch-$VERSION-screenshots.jpg" \
-            --title "Stillwatch $VERSION - Natural Blend" --notes-file release-notes.md \
+            --title "Stillwatch $VERSION - Winter Update" --notes-file release-notes.md \
             --target "$GITHUB_SHA" --latest=false
