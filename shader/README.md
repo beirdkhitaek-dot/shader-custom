@@ -1,0 +1,50 @@
+# Stillwatch v4.4.0-beta1 - Link Support
+
+A Minecraft shader for Iris, made to run on phones.
+
+## New in v4.4.0
+
+- Works with the optional **Stillwatch Link** mod (Forge 1.20.1): biomes blend by distance.
+
+## New in v4.3.0
+
+- **Plants are lit properly**: grass and flowers now take light like the ground, and leaves are less black.
+- **Christmas Mode** (off by default): snowy rain, frost, northern lights, cosy lamps.
+- **Potato** profile: the lightest one.
+
+## New in v4.2.0
+
+- Moving between biomes now blends over several seconds instead of switching at once.
+- **Distance Haze**: far land turns a little softer and bluer on clear days.
+- **Rainbow After Rain**: faint, opposite a low sun (morning or late afternoon).
+- The ground stays wet longer after rain.
+- Rain splashes no longer look like bright blue squares.
+- Modded swamps and oceans are recognised when the mod labels them that way.
+
+## Changed in v4.1.2
+
+- Storms redone as soft haze: no more flying dashes or specks on screen, and no solid orange sky. Snow still falls as the game draws it.
+- New **Sandstorm** slider in Weather and Fog (0 turns it off).
+
+## Fixed in v4.1.1
+- Blizzard, sandstorm and jungle mist now work on Minecraft 1.20.1 (Oculus).
+
+## Added in v4.1.0
+- **Light shafts** that work without shadows, so the Phone profile has them too.
+  You see them when looking toward a low sun or moon behind trees or hills.
+- **A full Fog menu:** amount, start distance, thickest fog, day, night, morning,
+  evening, rain and cave fog, ground mist (amount, height, level, drift).
+- **Fog color:** match the sky, warm gold, cool blue, white, purple or your own.
+- **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
+
+## How to use
+1. Put `Stillwatch-v4.4.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+2. Video Settings > Shader Packs > pick Stillwatch.
+3. In Shader Pack Settings choose the **Phone** profile on a phone.
+4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.
+
+## More FPS
+Phone profile, resolution scale around 70% in your launcher, render distance 5-6,
+keep Sodium installed. Light Shafts and Auto Brightness can be turned off.
+
+Based on ChuklLite (MIT). See LICENSE.

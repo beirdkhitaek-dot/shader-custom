@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = file('VERSION').text.trim()
+group = 'dev.stillwatch'
+base { archivesName = 'stillwatch-link' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // only to compile against; players install Oculus themselves
+    compileOnly 'maven.modrinth:oculus:1.20.1-1.8.0'
+}
+
+mixin {
+    add sourceSets.main, 'stillwatchlink.refmap.json'
+    config 'stillwatchlink.mixins.json'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+
+jar {
+    manifest { attributes(['MixinConfigs': 'stillwatchlink.mixins.json']) }
+    finalizedBy 'reobfJar'
+}

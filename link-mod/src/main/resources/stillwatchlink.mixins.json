@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.stillwatch.link.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "stillwatchlink.refmap.json",
+  "client": ["CommonUniformsMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

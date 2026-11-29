@@ -1,0 +1,63 @@
+name: Build and test Stillwatch Link
+on:
+  push:
+    branches: [stillwatch-link]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.8' }
+      - name: Build the mod
+        run: cd link-mod && gradle build --no-daemon --stacktrace
+      - name: Set up the test game
+        run: |
+          mkdir -p run/mods run/shaderpacks run/config
+          cp link-mod/build/libs/stillwatch-link-*.jar run/mods/
+          python3 link-mod/test/get_mods.py run/mods
+          (cd shader && zip -qr ../run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
+          printf 'shaderPack=Stillwatch.zip\nenableShaders=true\n' > run/config/oculus.properties
+      - name: Launch Forge with Oculus and join a world
+        uses: headlesshq/mc-runtime-test@4.5.1
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        with:
+          mc: 1.20.1
+          modloader: forge
+          regex: .*forge.*
+          mc-runtime-test: lexforge
+          java: 17
+          xvfb: true
+      - name: Check the game log
+        if: always()
+        run: |
+          L=$(find . -path '*logs/latest.log' | head -1)
+          echo "log: $L"
+          grep -nE "Stillwatch Link|shaderpack|Profile:|Mixin apply|ShaderCompile|Failed to compile|swl|Crash|/FATAL|/ERROR" "$L" | head -80
+          grep -q "Stillwatch Link uniforms added" "$L"
+          grep -q "Using shaderpack: Stillwatch.zip" "$L"
+          ! grep -nE "Mixin apply failed|ShaderCompileException|Failed to compile|Program link|Failed to create shader rendering pipeline" "$L"
+      - name: Keep logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-logs
+          path: |
+            **/logs/*.log
+            **/crash-reports/*
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(tr -d '[:space:]' < link-mod/VERSION)
+          TAG="stillwatch-link-v$V"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
+          (cd shader && zip -qr ../Stillwatch-v4.4.0-beta1.zip LICENSE README.md shaders)
+          gh release create "$TAG" "link-mod/build/libs/stillwatch-link-$V.jar" Stillwatch-v4.4.0-beta1.zip \
+            --target "$GITHUB_SHA" --latest=false --title "Stillwatch Link v$V - First Link" --notes-file release-notes.md
