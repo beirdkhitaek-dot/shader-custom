@@ -241,7 +241,7 @@ void main() {
         vec3 lightView = normalize(isSun ? sunPosition : -sunPosition);
         vec3 lightD = isSun ? sunDirWorld() : -sunDirWorld();
         float toward = max(dot(dir, lightD), 0.0);
-        float power = toward * toward * toward * outside * (1.0 - rainStrength)
+        float power = toward * toward * outside * (1.0 - rainStrength)
                     * smoothstep(0.02, 0.12, abs(sunHeight())) * smoothstep(0.0, 0.25, -lightView.z);
         // costs nothing when you look away from the sun or moon
         if (power > 0.01) {
@@ -252,15 +252,20 @@ void main() {
             float jitter = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.0058))));
             vec2 at = texcoord + stride * jitter;
             float open = 0.0;
+            float total = 0.0;
+            float weight = 1.0;
             for (int i = 0; i < 12; i++) {
-                open += step(1.0, texture2D(depthtex0, clamp(at, 0.001, 0.999)).r);
+                // nearby gaps count most, which is what draws the streaks
+                open += step(1.0, texture2D(depthtex0, clamp(at, 0.001, 0.999)).r) * weight;
+                total += weight;
+                weight *= 0.86;
                 at += stride;
             }
-            open /= 12.0;
+            open = pow(open / total, 1.4);
             // low sun gives the strongest, warmest beams
-            vec3 beam = isSun ? mix(vec3(0.30, 0.25, 0.16), vec3(0.55, 0.30, 0.10), duskAmount())
-                              : mix(vec3(0.05, 0.08, 0.15), vec3(0.14, 0.02, 0.01), bloodAmount());
-            col += beam * themeTint() * open * power * (isSky ? 0.25 : 1.0) * SHAFT_STRENGTH;
+            vec3 beam = isSun ? mix(vec3(0.58, 0.48, 0.29), vec3(0.92, 0.50, 0.17), duskAmount())
+                              : mix(vec3(0.08, 0.13, 0.24), vec3(0.22, 0.03, 0.02), bloodAmount());
+            col += beam * themeTint() * open * power * (isSky ? 0.18 : 1.0) * SHAFT_STRENGTH * (1.0 - 0.5 * luma(col));
         }
     }
 #endif

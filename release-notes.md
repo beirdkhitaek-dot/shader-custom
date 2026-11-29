@@ -1,4 +1,5 @@
 **What's new**
+- (beta2) stronger, clearer light shafts
 - Light shafts that work without shadows, so the Phone profile has them too
 - A full Fog menu: amount, start distance, thickest fog, day/night/morning/evening/rain/cave fog
 - Ground mist controls: amount, height, level, drift speed

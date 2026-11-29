@@ -118,10 +118,12 @@ public class Shots implements ClientModInitializer {
         shot("28_shafts_off", 11300, "clear");
         style("SHAFTS=2\n");
         shot("29_shafts_full", 11300, "clear");
-        style("SHAFTS=1\nSHAFT_STRENGTH=2.0\n");
+        style("");
         cmd("execute at @p run tp @p ~ ~ ~ -80 -8");
         wait(20);
-        shot("30_shafts_morning_strong", 700, "clear");
+        shot("30_shafts_morning", 700, "clear");
+        style("SHAFTS=0\n");
+        shot("30b_shafts_morning_off", 700, "clear");
         go(Biomes.PLAINS, 6, 8);
         style("FOG_COLOR=4\nFOG_DENSITY=2.0\n");
         shot("31_fog_purple", 6000, "clear");
