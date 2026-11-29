@@ -44,24 +44,6 @@ const bool colortex5Clear = false;
 
 varying vec2 texcoord;
 
-// blowing snow: two layers of drifting specks around the view
-float drifting(vec3 dir, float dist, float speed, float fall, float stretch, vec2 shape) {
-    float sum = 0.0;
-    for (int i = 0; i < 2; i++) {
-        float scale = 14.0 + float(i) * 12.0;
-        float away = 3.0 + float(i) * 6.0;
-        if (dist < away) break;
-        vec2 g = vec2(atan(dir.z, dir.x) * scale / stretch + frameTimeCounter * speed * (1.0 + float(i) * 0.3),
-                      dir.y * scale + frameTimeCounter * fall);
-        g.y += sin(g.x * 0.7 + float(i) * 2.0) * 0.4;
-        vec2 cell = floor(g);
-        vec2 at = vec2(hash(cell + 3.0), hash(cell + 8.0)) * 0.6 + 0.2;
-        vec2 d = (fract(g) - at) * shape;
-        sum += step(0.55, hash(cell)) * smoothstep(0.17, 0.03, length(d)) * (1.0 - float(i) * 0.35);
-    }
-    return sum * (1.0 - smoothstep(0.75, 0.95, abs(dir.y)));
-}
-
 // 16 bits of brightness spread over two 8-bit channels
 vec2 packValue(float v) {
     float x = clamp(v / 4.0, 0.0, 0.999) * 255.0;
@@ -151,7 +133,7 @@ void main() {
 #endif
         float amount = max(dist - start, 0.0) * perBlock * FOG_DENSITY * want;
         // biome storms close the view right in
-        float storm = blizzardAmount() * 0.045 + swampRainAmount() * 0.018
+        float storm = blizzardAmount() * 0.030 + swampRainAmount() * 0.018
                     + downpourAmount() * 0.012 + seaStormAmount() * 0.008;
         amount += max(dist - 3.0, 0.0) * storm * outside * min(FOG_DENSITY, 1.5);
         // sand is a thin dusty haze that leaves the nearby ground clear
@@ -202,12 +184,6 @@ void main() {
 #endif
             col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
         }
-#ifdef BIOME_WEATHER
-        float snowing = clamp(blizzardAmount(), 0.0, 1.5) * outside;
-        if (snowing > 0.01) {
-            col = mix(col, vec3(0.92, 0.95, 1.00) * (0.25 + 0.75 * day), clamp(drifting(dir, dist, 9.0, 3.0, 1.6, vec2(1.3, 1.1)) * snowing, 0.0, 0.85));
-        }
-#endif
 #endif
     }
 

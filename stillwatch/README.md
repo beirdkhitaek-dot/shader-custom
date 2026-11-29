@@ -4,7 +4,7 @@ A Minecraft shader for Iris, made to run on phones.
 
 ## Changed in v4.1.2
 
-- Sandstorm redone: no more flying dashes or solid orange sky, only a light dusty haze.
+- Storms redone as soft haze: no more flying dashes or specks on screen, and no solid orange sky. Snow still falls as the game draws it.
 - New **Sandstorm** slider in Weather and Fog (0 turns it off).
 
 ## Fixed in v4.1.1
