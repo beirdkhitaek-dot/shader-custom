@@ -6,16 +6,21 @@
 uniform vec3 cameraPosition;
 uniform vec3 fogColor;
 uniform int isEyeInWater;
-#ifdef WATER_DEPTH
+#if defined(WATER_DEPTH) || defined(WATER_REFLECT)
 uniform sampler2D depthtex1;
 uniform mat4 gbufferProjectionInverse;
 uniform float viewWidth;
 uniform float viewHeight;
 #endif
+#ifdef WATER_REFLECT
+uniform sampler2D colortex4; // the world without water, saved by deferred
+uniform mat4 gbufferProjection;
+uniform mat4 gbufferModelView;
+#endif
 #endif
 
 uniform sampler2D texture;
-#if (defined(WET_GROUND) || defined(CHRISTMAS)) && !defined(IS_WATER)
+#ifndef IS_WATER
 uniform vec3 cameraPosition;
 #endif
 #if defined(SHADOWS) && !defined(NETHER) && !defined(END)
@@ -34,6 +39,8 @@ uniform int entityId;
 #endif
 uniform int heldBlockLightValue;
 uniform int heldBlockLightValue2;
+uniform int heldItemId;
+uniform int heldItemId2;
 uniform float nightVision;
 
 varying vec2 texcoord;
@@ -65,6 +72,42 @@ float shadowLookup(vec3 sc, float bias) {
                  + step(z, texture2D(shadowtex1, sc.xy + vec2( r, -r)).r)
                  + step(z, texture2D(shadowtex1, sc.xy + vec2(-r, -r)).r));
 #endif
+}
+#endif
+
+#if defined(IS_WATER) && defined(WATER_REFLECT)
+// follow the mirrored view ray across the screen until it goes behind something
+vec4 screenReflection(vec3 from, vec3 ray) {
+    vec3 p = from;
+    float stride = 0.6;
+    for (int i = 0; i < 16; i++) {
+        p += ray * stride;
+        vec4 c = gbufferProjection * vec4(p, 1.0);
+        if (c.w <= 0.0) break;
+        vec2 uv = c.xy / c.w * 0.5 + 0.5;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+        float d = texture2D(depthtex1, uv).r;
+        if (d < 1.0 && d > 0.56) {
+            vec4 s = gbufferProjectionInverse * vec4(vec3(uv, d) * 2.0 - 1.0, 1.0);
+            float behind = s.z / s.w - p.z;
+            if (behind > 0.0 && behind < stride * 1.6 + 0.8) {
+                // step back and forth to land on the surface itself
+                vec3 lo = p - ray * stride;
+                vec3 hi = p;
+                for (int j = 0; j < 4; j++) {
+                    vec3 mid = (lo + hi) * 0.5;
+                    vec4 m = gbufferProjection * vec4(mid, 1.0);
+                    vec2 at = m.xy / m.w * 0.5 + 0.5;
+                    vec4 z = gbufferProjectionInverse * vec4(vec3(at, texture2D(depthtex1, at).r) * 2.0 - 1.0, 1.0);
+                    if (z.z / z.w > mid.z) { hi = mid; uv = at; } else lo = mid;
+                }
+                float edge = min(min(uv.x, 1.0 - uv.x), 1.0 - uv.y);
+                return vec4(texture2D(colortex4, uv).rgb, smoothstep(0.0, 0.10, edge));
+            }
+        }
+        stride *= 1.28;
+    }
+    return vec4(0.0);
 }
 #endif
 
@@ -140,12 +183,29 @@ void main() {
     vec3 sunCol = mix(vec3(1.00, 0.91, 0.74), vec3(1.00, 0.52, 0.22), duskAmount()) * 0.62;
     vec3 moonCol = vec3(0.16, 0.23, 0.40);
 #endif
+    // a full moon lights the night more than a new one
+    moonCol *= 0.55 + 0.45 * abs(float(moonPhase) - 4.0) / 4.0;
     // snow and sand bounce more light around
     skyAmb *= 1.0 + (0.08 * IN_SNOW + 0.05 * IN_DRY) * day;
     light += skyAmb * sky * sky * (0.72 + 0.28 * Nw.y) * (1.0 - 0.22 * rainStrength);
 
     vec3 direct = mix(moonCol, sunCol * SUN_STRENGTH, day) * smoothstep(0.0, 0.12, abs(sunHeight()));
+#if defined(CLOUD_SHADOWS) && defined(CLOUDS) && !defined(IS_WATER)
+    // patches of shade drift over open land
+    if (skyAccess > 0.0 && day > 0.0) {
+        vec3 at = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xyz + cameraPosition;
+        float wind = 1.0 + 3.0 * (blizzardAmount() + sandAmount() + seaStormAmount());
+        vec2 spot = at.xz * 0.013 + vec2(frameTimeCounter * 0.030, frameTimeCounter * 0.012) * wind;
+        float thick = noise(spot) * 0.7 + noise(spot * 2.6 + 4.0) * 0.3;
+        float cloudy = smoothstep(0.52, 0.70, thick + (CLOUD_AMOUNT - 1.0) * 0.18) * clamp(CLOUD_AMOUNT * 2.0, 0.0, 1.0);
+        direct *= 1.0 - 0.55 * cloudy * day;
+    }
+#endif
     light += direct * ndl * shadow * skyAccess * (1.0 - 0.85 * rainStrength);
+    // soft sky light on the sides the sun misses, so they never go black
+    vec3 fill = mix(vec3(0.105, 0.125, 0.165), vec3(0.140, 0.100, 0.095), duskAmount());
+    light += fill * (STYLE == 1 ? 0.45 : 1.0) * SHADE_LIGHT * day * sky * (1.0 - ndl * shadow)
+           * (1.0 - 0.45 * rainStrength) * (0.86 + 0.14 * abs(Nw.z) + 0.10 * Nw.y);
     // daylight spilling into rooms and under trees
     light += vec3(0.10, 0.09, 0.075) * day * sky * (1.0 - skyAccess);
     light *= themeTint() * 0.5 + 0.5;
@@ -179,6 +239,15 @@ void main() {
         float reach = clamp(1.0 - length(viewPos) / (held * 1.25), 0.0, 1.0);
         float facing = 0.55 + 0.45 * max(dot(N, -normalize(viewPos)), 0.0);
         vec3 handLight = mix(vec3(1.05), vec3(1.30, 0.84, 0.44), TORCH_WARMTH) * TORCH_STRENGTH * reach * sqrt(reach) * facing * (held / 15.0) * flame;
+        // some held lights have their own colour (see item.properties)
+        int held0 = heldBlockLightValue2 > heldBlockLightValue ? heldItemId2 : heldItemId;
+        vec3 hue = vec3(0.0);
+        if (held0 == 20001) hue = vec3(0.35, 0.90, 1.15);
+        else if (held0 == 20002) hue = vec3(1.30, 0.22, 0.14);
+        else if (held0 == 20003) hue = vec3(0.70, 1.00, 1.15);
+        else if (held0 == 20004) hue = vec3(0.85, 0.40, 1.25);
+        else if (held0 == 20005) hue = vec3(0.45, 1.15, 0.45);
+        if (hue.r + hue.g > 0.0) handLight = hue * TORCH_STRENGTH * reach * sqrt(reach) * facing * (held / 15.0) * flame;
         torch = max(torch, handLight * (1.0 - 0.8 * sky * day));
     }
 #endif
@@ -237,6 +306,14 @@ void main() {
 #else
         vec3 refl = worldSky(r, fogColor, false);
 #endif
+        float mirrored = 0.0;
+#ifdef WATER_REFLECT
+        if (isEyeInWater == 0) {
+            vec4 found = screenReflection(viewPos, normalize(mat3(gbufferModelView) * r));
+            refl = mix(refl, found.rgb, found.a);
+            mirrored = found.a;
+        }
+#endif
         vec3 sunD = sunDirWorld();
         vec3 lightD = sunHeight() > 0.0 ? sunD : -sunD;
         glint = pow(max(dot(r, lightD), 0.0), 160.0) * shadow * skyAccess * (1.0 - rainStrength);
@@ -266,7 +343,7 @@ void main() {
         deepCol = mix(deepCol, vec3(0.09, 0.12, 0.06), IN_SWAMP * 0.6);
         deepCol = mix(deepCol, vec3(0.07, 0.11, 0.14), rainStrength * 0.6);
         vec3 body = mix(shallow, deepCol, murk) * max(light, vec3(0.08));
-        float k = clamp(fres + 0.04, 0.0, 1.0) * sky;
+        float k = clamp(fres + 0.04 + 0.10 * mirrored, 0.0, 1.0) * max(sky, mirrored);
         vec3 col = mix(body, refl, k) + mix(vec3(0.27, 0.33, 0.45), vec3(1.00, 0.90, 0.70), day) * glint;
         // foam on wave crests during sea storms
         float foam = 0.0;
@@ -276,7 +353,7 @@ void main() {
             foam = patch0 * grain0 * clamp(seaStormAmount(), 0.0, 1.0) * (1.0 - smoothstep(24.0, 72.0, length(viewPos)));
         }
         col = mix(col, vec3(0.75, 0.80, 0.84) * max(light, vec3(0.1)), foam * 0.7);
-        float alpha = clamp(mix(0.28, 0.86, murk) / WATER_CLARITY + 0.55 * fres + glint + foam, 0.18, 1.0);
+        float alpha = clamp(mix(0.28, 0.86, murk) / WATER_CLARITY + 0.55 * fres + glint + foam + 0.30 * mirrored * fres, 0.18, 1.0);
 #ifdef WATER_DEPTH
         float edge = (1.0 - smoothstep(0.0, 0.35, thickness)) * (0.5 + 0.5 * sin(thickness * 30.0 - t * 2.0));
         col += vec3(0.20, 0.24, 0.26) * edge * light;
@@ -317,7 +394,7 @@ void main() {
     if (blockFlag > 2.5 && blockFlag < 3.5) lit = max(lit, albedo.rgb * smoothstep(0.45, 0.85, bright) * 1.10 * flame);
 #ifdef GLOWING_ORES
     // only the coloured specks of an ore, and faintly
-    if (blockFlag > 3.5) lit = max(lit, albedo.rgb * smoothstep(0.22, 0.45, chroma) * 0.45);
+    if (blockFlag > 3.5 && blockFlag < 4.5) lit = max(lit, albedo.rgb * smoothstep(0.22, 0.45, chroma) * 0.45);
 #endif
 #if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER)
     if (wet > 0.01) {
@@ -328,6 +405,33 @@ void main() {
         lit = mix(lit, shine, wet * (0.04 + 0.55 * graze * graze * graze) * (0.45 + 0.75 * puddle));
         lit += torch * graze * wet * 0.12 * puddle;
     }
+#endif
+#if !defined(NETHER) && !defined(END)
+    float sunUp = smoothstep(0.0, 0.12, abs(sunHeight())) * (1.0 - rainStrength);
+#ifdef SHINY_BLOCKS
+    // metal, ice, polished stone: sun glints and a sheen of sky
+    if (blockFlag > 4.5) {
+        vec3 view = -normalize(viewPos);
+        // the brighter specks of the texture shine most
+        float gloss = 0.30 + 0.70 * smoothstep(0.15, 0.75, luma(albedo.rgb));
+        float spec = pow(max(dot(N, normalize(L + view)), 0.0), 40.0) * shadow * skyAccess * sunUp;
+        float graze = 1.0 - max(dot(N, view), 0.0);
+        graze *= graze * graze;
+        vec3 mirror = reflect(mat3(gbufferModelViewInverse) * -view, Nw);
+        lit += mix(vec3(0.20, 0.28, 0.45), vec3(1.00, 0.88, 0.64), day) * spec * 0.65 * gloss;
+        lit = mix(lit, skyBase(mirror), graze * 0.35 * sky * sky * gloss);
+        lit += torch * pow(max(dot(N, view), 0.0), 24.0) * 0.16 * gloss;
+    }
+#endif
+#ifdef LEAF_GLOW
+    // looking toward the sun, it shines through leaves and grass
+    if (softLight > 0.25) {
+        float through = max(dot(normalize(viewPos), L), 0.0);
+        through *= through * through * through;
+        lit += albedo.rgb * mix(vec3(0.70, 0.55, 0.20), vec3(0.95, 0.45, 0.12), duskAmount())
+             * through * day * shadow * skyAccess * sunUp * 0.75;
+    }
+#endif
 #endif
 #ifdef IS_ENTITY
     vec4 eyeLayer = vec4(0.0);

@@ -56,14 +56,29 @@ float unpackValue(vec2 p) { return (p.x + p.y / 255.0) * 4.0; }
 
 /* DRAWBUFFERS:05 */
 void main() {
-    vec3 col = texture2D(colortex0, texcoord).rgb;
     float depth = texture2D(depthtex0, texcoord).r;
     vec4 v = gbufferProjectionInverse * vec4(vec3(texcoord, depth) * 2.0 - 1.0, 1.0);
     vec3 rel = (gbufferModelViewInverse * vec4(v.xyz / v.w, 1.0)).xyz;
     float dist = length(rel);
     vec3 dir = rel / dist;
     bool isSky = depth >= 1.0;
-    vec3 mist = mistColor(dir, fogColor);
+    vec2 seenAt = texcoord;
+#ifdef HEAT_HAZE
+    // hot air shimmers: all of the Nether, and far desert ground at noon
+#if defined(NETHER)
+    float heat = 1.0;
+#elif defined(END)
+    float heat = 0.0;
+#else
+    float heat = IN_DRY * dayAmount() * (1.0 - rainStrength) * outdoorAmount();
+#endif
+    if (heat > 0.02 && isEyeInWater == 0 && depth > 0.56) {
+        vec2 q = vec2(texcoord.x * 34.0, texcoord.y * 55.0 - frameTimeCounter * 2.6);
+        seenAt += (vec2(noise(q), noise(q + 13.0)) - 0.5) * 0.0045 * heat * smoothstep(10.0, 40.0, dist);
+    }
+#endif
+    vec3 col = texture2D(colortex0, seenAt).rgb;
+    vec3 mist = airColor(dir, fogColor);
     float day = dayAmount();
     float outside = outdoorAmount();
 
@@ -194,13 +209,8 @@ void main() {
             }
         }
 
-        // glow in the fog toward the sun or moon
         vec3 sunD = sunDirWorld();
         vec3 lightD = sunHeight() > 0.0 ? sunD : -sunD;
-        float toward = pow(max(dot(dir, lightD), 0.0), 6.0) * outside * (1.0 - rainStrength);
-        vec3 glow = mix(mix(vec3(0.05, 0.08, 0.15), vec3(0.16, 0.02, 0.01), bloodAmount()),
-                        mix(vec3(0.14, 0.12, 0.07), vec3(0.30, 0.14, 0.03), duskAmount()), day);
-        fogCol += glow * toward * SUN_GLOW;
 
 #if STYLE != 1
         // clear air: far land loses a little colour and turns bluish
@@ -210,7 +220,7 @@ void main() {
         }
 #endif
         if (!isSky) {
-            col = mix(col, fogCol * (1.0 + 0.25 * (1.0 - day)) + vec3(0.015, 0.020, 0.028) * outside, ground);
+            col = mix(col, fogCol * (1.0 + 0.25 * (1.0 - day)) + vec3(0.015, 0.020, 0.028) * outside * (1.0 - day), ground);
             float fog = min(1.0 - exp(-amount), FOG_LIMIT);
 #ifdef EDGE_FOG
             // hide the edge of the loaded world
@@ -241,7 +251,8 @@ void main() {
             float amount = min(1.0 - exp(-thick), 0.70 * FOG_LIMIT);
             // looking toward the sun, the banks light up
             float facing = pow(max(dot(dir, lightD), 0.0), 4.0) * (1.0 - rainStrength);
-            vec3 volCol = fogCol + mix(vec3(0.03, 0.05, 0.09), mix(vec3(0.16, 0.14, 0.09), vec3(0.34, 0.18, 0.05), duskAmount()), day) * facing;
+            vec3 volCol = fogCol + mix(vec3(0.03, 0.05, 0.09), mix(vec3(0.035, 0.030, 0.018), vec3(0.18, 0.09, 0.025), duskAmount()), day)
+                          * facing * (isSky ? 0.4 : 1.0 - smoothstep(32.0, 96.0, dist) * 0.6);
             col = mix(col, volCol, amount);
         }
 #endif
@@ -312,7 +323,9 @@ void main() {
             // low sun gives the strongest, warmest beams
             vec3 beam = isSun ? mix(vec3(0.58, 0.48, 0.29), vec3(0.92, 0.50, 0.17), duskAmount())
                               : mix(vec3(0.08, 0.13, 0.24), vec3(0.22, 0.03, 0.02), bloodAmount());
-            col += beam * themeTint() * open * power * (isSky ? 0.18 : 1.0) * SHAFT_STRENGTH * (1.0 - 0.5 * luma(col)) * shaftAir;
+            // far land gets no more beam than the sky behind it, or it turns ghostly white
+            float onWhat = isSky ? 0.18 : mix(0.85, 0.18, smoothstep(24.0, max(far * 0.7, 64.0), dist));
+            col += beam * themeTint() * open * power * onWhat * SHAFT_STRENGTH * (1.0 - 0.5 * luma(col)) * shaftAir;
         }
     }
 #endif

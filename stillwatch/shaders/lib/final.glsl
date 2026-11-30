@@ -7,6 +7,7 @@ uniform sampler2D colortex5;
 uniform float viewWidth;
 uniform float viewHeight;
 uniform float currentPlayerHealth;
+uniform int isEyeInWater;
 
 #ifdef BLOOM
 const bool colortex0MipmapEnabled = true;
@@ -23,6 +24,27 @@ vec3 glowSample(vec2 uv, float lod) {
 }
 #endif
 
+#ifdef SMOOTH_EDGES
+// blur along jagged edges only (the idea behind FXAA), flat areas stay sharp
+vec3 smoothEdges(vec2 uv) {
+    vec2 px = vec2(1.0 / viewWidth, 1.0 / viewHeight);
+    vec3 mid = texture2D(colortex0, uv).rgb;
+    float m = luma(mid);
+    float nw = luma(texture2D(colortex0, uv + px * vec2(-0.5, 0.5)).rgb);
+    float ne = luma(texture2D(colortex0, uv + px * vec2(0.5, 0.5)).rgb);
+    float sw = luma(texture2D(colortex0, uv + px * vec2(-0.5, -0.5)).rgb);
+    float se = luma(texture2D(colortex0, uv + px * vec2(0.5, -0.5)).rgb);
+    float low = min(m, min(min(nw, ne), min(sw, se)));
+    float high = max(m, max(max(nw, ne), max(sw, se)));
+    if (high - low < max(0.05, high * 0.14)) return mid;
+    vec2 along = vec2((sw + se) - (nw + ne), (nw + sw) - (ne + se));
+    along /= min(abs(along.x), abs(along.y)) + 0.03;
+    along = clamp(along, -4.0, 4.0) * px;
+    vec3 blur = 0.5 * (texture2D(colortex0, uv - along * 0.17).rgb + texture2D(colortex0, uv + along * 0.17).rgb);
+    return mix(mid, blur, 0.85);
+}
+#endif
+
 void main() {
     // insanity grows in the dark and when badly hurt
     float dark = 1.0 - smoothstep(20.0, 150.0, float(eyeBrightnessSmooth.y));
@@ -34,7 +56,17 @@ void main() {
     uv += fromMid * sin(frameTimeCounter * 1.4) * 0.008 * mad;
     uv.x += sin(texcoord.y * 18.0 + frameTimeCounter * 2.2) * 0.0022 * mad;
     vec2 split = fromMid * 0.012 * mad;
+#ifdef UNDERWATER_WOBBLE
+    if (isEyeInWater == 1) {
+        uv += vec2(sin(uv.y * 24.0 + frameTimeCounter * 2.1), cos(uv.x * 19.0 + frameTimeCounter * 1.7)) * 0.0022;
+        uv = clamp(uv, 0.001, 0.999);
+    }
+#endif
+#ifdef SMOOTH_EDGES
+    vec3 col = smoothEdges(uv);
+#else
     vec3 col = texture2D(colortex0, uv).rgb;
+#endif
     if (mad > 0.001) {
         col.r = texture2D(colortex0, uv + split).r;
         col.b = texture2D(colortex0, uv - split).b;

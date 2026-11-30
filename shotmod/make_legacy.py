@@ -18,6 +18,10 @@ body = '''        cmd("gamerule doDaylightCycle false");
         cmd("gamerule doWeatherCycle false");
         cmd("gamerule doMobSpawning false");
         cmd("gamemode spectator @a");
+        if (System.getenv("STILLWATCH_QUICK") != null) {
+            openAir();
+            return;
+        }
         style("");
         go(Biomes.PLAINS, 6, 8);
         shot("01_plains_noon", 6000, "clear");
@@ -39,6 +43,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         winter();
         livingLight();
         depthViews();
+        openAir();
     }
 
 '''

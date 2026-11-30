@@ -1,11 +1,16 @@
+**Fixed**
+- Far trees and hills no longer turn whiter than the sky; they fade into the sky behind them.
+- Shaded sides of builds are no longer almost black.
+
 **New**
-- **Volumetric Fog**: drifting fog banks with depth, strongest morning, evening, rain and swamps.
-- **Ambient Occlusion**: soft shade in corners and where blocks meet.
-- Softer underwater rays.
+- Water reflects trees, hills and builds.
+- Blocky clouds with thickness (Soft is still there), cloud shadows, moon phases, shooting stars.
+- Shiny metal, ice and polished stone; amethyst, sculk and crying obsidian glow.
+- Soul, redstone and a few other items give coloured light in your hand.
+- Sun shines through leaves, underwater wobble, heat haze, smooth edges.
 
 **How to use**
 1. Put the zip in `shaderpacks` (don't unzip) and select it.
-2. **Volumetric Fog** is in shader settings > Fog. **Ambient Occlusion** is in Lighting. Each has Off / Light / Full.
-3. Both cost some FPS. Potato turns both off; Phone keeps only light fog.
+2. Pick a profile in shader settings. Water Reflections, Smooth Edges and Heat Haze are off in Phone and Potato; turn them on one at a time if your FPS allows.
 
-**Tested:** screenshots on Fabric with Iris, Minecraft 1.21.11 and 1.20.1, on a software renderer. FPS not measured; not run on a phone.
+**Tested:** screenshots on Fabric with Iris, Minecraft 1.21.11 and 1.20.1, on a computer without a graphics card. FPS not measured; not run on a phone.

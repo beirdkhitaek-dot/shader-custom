@@ -10,7 +10,11 @@ uniform vec3 fogColor;
 
 varying vec2 texcoord;
 
+#ifdef WATER_REFLECT
+/* DRAWBUFFERS:04 */
+#else
 /* DRAWBUFFERS:0 */
+#endif
 void main() {
     vec3 col = texture2D(colortex0, texcoord).rgb;
 #if SKY_SOURCE == 0 && !defined(MOD_DIM)
@@ -20,4 +24,7 @@ void main() {
     }
 #endif
     gl_FragData[0] = vec4(col, 1.0);
+#ifdef WATER_REFLECT
+    gl_FragData[1] = vec4(col, 1.0);
+#endif
 }

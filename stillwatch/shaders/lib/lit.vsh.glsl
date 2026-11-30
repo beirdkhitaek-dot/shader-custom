@@ -82,6 +82,7 @@ void main() {
     if (kind == 10004) blockFlag = 2.0;
     if (kind == 10005) blockFlag = 3.0;
     if (kind == 10008 || kind == 10018) blockFlag = 4.0;
+    if (kind == 10009) blockFlag = 5.0;
 #if defined(IS_TERRAIN) && defined(IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE)
     // any block that gives strong light, modded ones included, shines
     if (blockFlag < 0.5 && at_midBlock.w > 9.5) blockFlag = 3.0;

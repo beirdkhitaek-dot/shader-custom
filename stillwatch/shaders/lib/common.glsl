@@ -7,6 +7,7 @@ uniform float wetness;
 uniform float thunderStrength;
 uniform float frameTimeCounter;
 uniform int worldDay;
+uniform int moonPhase;
 uniform ivec2 eyeBrightnessSmooth;
 // set in shaders.properties, fade in and out as you cross biomes
 uniform float inSwamp;
@@ -171,5 +172,28 @@ vec3 mistColor(vec3 dir, vec3 fogColorIn) {
 #else
     vec3 c = skyBase(normalize(vec3(dir.x, max(dir.y, 0.0) * 0.5 + 0.02, dir.z)));
     return mix(vec3(0.008, 0.010, 0.014), fogLook(c), outdoorAmount());
+#endif
+}
+
+// the bright air around the sun or moon. Sky and fog add exactly this, so land
+// far away can never turn whiter than the sky behind it.
+vec3 skyGlow(vec3 dir) {
+    vec3 sunD = sunDirWorld();
+    float toward = max(dot(dir, sunHeight() > 0.0 ? sunD : -sunD), 0.0);
+    float p = toward * toward;
+    vec3 g = mix(mix(vec3(0.022, 0.035, 0.065), vec3(0.09, 0.01, 0.006), bloodAmount()),
+                 mix(vec3(0.080, 0.070, 0.042), vec3(0.28, 0.12, 0.03), duskAmount()), dayAmount());
+    return g * p * p * p * SUN_GLOW * (1.0 - rainStrength);
+}
+
+// the colour of the sky right behind something, which is what it fades into
+vec3 airColor(vec3 dir, vec3 fogColorIn) {
+#if defined(NETHER) || defined(END) || SKY_SOURCE == 1 || defined(MOD_DIM)
+    return mistColor(dir, fogColorIn);
+#else
+    vec3 c = skyBase(dir) + skyGlow(dir);
+    c = mix(fogLook(c), c, smoothstep(0.0, 0.3, dir.y));
+    c = mix(c, mistColor(dir, fogColorIn), clamp(blizzardAmount() + sandAmount(), 0.0, 0.88));
+    return mix(vec3(0.008, 0.010, 0.014), c, outdoorAmount());
 #endif
 }

@@ -1,4 +1,4 @@
-// Stillwatch v4.6.0-beta1 settings (shown in Shader Options)
+// Stillwatch v5.0.0-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
@@ -77,6 +77,9 @@
 // sky
 #define CLOUDS
 #define HIGH_CLOUDS
+#define CLOUD_STYLE 1 // [0 1]
+#define CLOUD_SHADOWS
+#define SHOOTING_STARS
 #define CLOUD_AMOUNT 1.0 // [0.0 0.5 0.75 1.0 1.25 1.5]
 
 // water
@@ -87,8 +90,13 @@
 #define FULL_REFLECTIONS
 #define CAUSTICS
 #define RAIN_RIPPLES
+#define WATER_REFLECT
+#define UNDERWATER_WOBBLE
 
 // lighting
+#define SHADE_LIGHT 1.0 // [0.0 0.5 0.75 1.0 1.25 1.5 2.0]
+#define SHINY_BLOCKS
+#define LEAF_GLOW
 #define SHADOWS
 const int shadowMapResolution = 512; // [512 1024 2048]
 const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
@@ -103,6 +111,8 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #define FLICKER
 
 // extras
+#define HEAT_HAZE
+#define SMOOTH_EDGES
 #define WIND 1.0 // [0.0 0.5 1.0 1.5 2.0 3.0]
 #define WAVING_PLANTS
 #define GLOWING_ORES
@@ -172,4 +182,20 @@ const float shadowDistance = 48.0; // [32.0 48.0 64.0 96.0]
 #ifdef CHRISTMAS
 #endif
 #ifdef LIVING_SHAFTS
+#endif
+#ifdef SHINY_BLOCKS
+#endif
+#ifdef LEAF_GLOW
+#endif
+#ifdef CLOUD_SHADOWS
+#endif
+#ifdef SHOOTING_STARS
+#endif
+#ifdef WATER_REFLECT
+#endif
+#ifdef UNDERWATER_WOBBLE
+#endif
+#ifdef HEAT_HAZE
+#endif
+#ifdef SMOOTH_EDGES
 #endif

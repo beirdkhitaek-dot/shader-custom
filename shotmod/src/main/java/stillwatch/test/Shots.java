@@ -55,6 +55,10 @@ public class Shots implements ClientModInitializer {
         cmd("gamerule advance_weather false");
         cmd("gamerule spawn_mobs false");
         cmd("gamemode spectator @a");
+        if (System.getenv("STILLWATCH_QUICK") != null) {
+            openAir();
+            return;
+        }
 
         style("");
         go(Biomes.PLAINS, 6, 8);
@@ -137,6 +141,7 @@ public class Shots implements ClientModInitializer {
         winter();
         livingLight();
         depthViews();
+        openAir();
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");
@@ -198,6 +203,69 @@ public class Shots implements ClientModInitializer {
         style("SSAO=0\nVOL_FOG=0\n");
         shot("74_ao_off", 6000, "clear");
         style("");
+    }
+
+    /** The v5 views: far trees, shaded walls, water, clouds, materials, moon. */
+    private void openAir() {
+        String phone = "SHADOWS=false\nBLOOM=false\nBOUNCE_LIGHT=false\n";
+        style("");
+        go(Biomes.FOREST, 30, 12);
+        cmd("execute at @p run tp @p ~ ~ ~ -90 12");
+        shot("80_far_trees_sunward", 1500, "clear");
+        style(phone);
+        shot("81_far_trees_phone", 1500, "clear");
+        cmd("execute at @p run tp @p ~ ~ ~ 90 12");
+        shot("82_far_trees_away", 1500, "clear");
+
+        // a platform high up, with a wall seen from its shaded side
+        style(phone);
+        go(Biomes.PLAINS, 40, 0);
+        cmd("execute at @p run fill ~-6 ~-6 ~-10 ~24 ~-6 ~10 minecraft:stone");
+        cmd("execute at @p run fill ~7 ~-5 ~-5 ~8 ~2 ~-1 minecraft:dark_oak_log");
+        cmd("execute at @p run fill ~7 ~-5 ~0 ~8 ~2 ~5 minecraft:cobblestone");
+        cmd("execute at @p run tp @p ~ ~-2 ~ -90 5");
+        shot("83_shaded_wall", 3000, "clear");
+        style(phone + "SHADE_LIGHT=0.0\n");
+        shot("84_shaded_wall_off", 3000, "clear");
+
+        // a pool with things standing behind it
+        style("");
+        cmd("execute at @p run fill ~5 ~-4 ~-9 ~22 ~4 ~9 minecraft:air");
+        cmd("execute at @p run fill ~3 ~-4 ~-9 ~18 ~-4 ~9 minecraft:water");
+        cmd("execute at @p run fill ~19 ~-4 ~-9 ~19 ~-1 ~9 minecraft:bricks");
+        cmd("execute at @p run fill ~19 ~0 ~-7 ~19 ~4 ~-5 minecraft:red_concrete");
+        cmd("execute at @p run fill ~19 ~0 ~-1 ~19 ~6 ~1 minecraft:quartz_block");
+        cmd("execute at @p run fill ~19 ~0 ~5 ~19 ~3 ~7 minecraft:oak_leaves[persistent=true]");
+        cmd("execute at @p run tp @p ~ ~ ~ -90 18");
+        shot("85_water_reflect", 5000, "clear");
+        style("WATER_REFLECT=false\n");
+        shot("86_water_no_reflect", 5000, "clear");
+
+        // materials
+        style("");
+        cmd("execute at @p run fill ~2 ~-5 ~-9 ~22 ~6 ~9 minecraft:air");
+        String[] blocks = {"iron_block", "gold_block", "packed_ice", "polished_diorite", "amethyst_block", "sculk", "crying_obsidian", "oak_leaves[persistent=true]"};
+        for (int i = 0; i < blocks.length; i++) {
+            cmd("execute at @p run fill ~6 ~-5 ~" + (i * 2 - 8) + " ~6 ~-3 ~" + (i * 2 - 7) + " minecraft:" + blocks[i]);
+        }
+        cmd("execute at @p run tp @p ~ ~ ~ -90 22");
+        shot("87_materials_evening", 11200, "clear");
+        shot("88_materials_night", 18000, "clear");
+        cmd("item replace entity @p weapon.mainhand with minecraft:soul_torch");
+        shot("89_soul_torch_held", 18000, "clear");
+        cmd("item replace entity @p weapon.mainhand with minecraft:air");
+
+        // sky
+        cmd("execute at @p run tp @p ~ ~8 ~ -90 -22");
+        shot("90_clouds_blocky", 6000, "clear");
+        style("CLOUD_STYLE=0\n");
+        shot("91_clouds_soft", 6000, "clear");
+        style("CLOUDS=false\nHIGH_CLOUDS=false\n");
+        shot("92_moon_crescent", 72000 + 14500, "clear");
+        style("");
+        shot("93_clouds_sunset", 12500, "clear");
+        go(Biomes.PLAINS, 25, 35);
+        shot("94_cloud_shadows", 5000, "clear");
     }
 
     private void blendAndRainbow() {

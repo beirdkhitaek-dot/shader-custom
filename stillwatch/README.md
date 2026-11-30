@@ -1,6 +1,15 @@
-# Stillwatch v4.6.0-beta1 - Depth
+# Stillwatch v5.0.0-beta1 - Open Air
 
 A Minecraft shader for Iris, made to run on phones.
+
+## New in v5.0.0
+
+- **Far land fades into the sky** behind it: no more ghostly white trees.
+- **Soft Shade Light**: shaded sides are no longer almost black (Lighting menu).
+- **Water Reflections** of trees, hills and builds.
+- **Blocky clouds** with thickness (or Soft), and cloud shadows on the land.
+- **Shiny Blocks**, glowing crystals and sculk, coloured light from soul and redstone torches in your hand.
+- Sun through leaves, moon phases, shooting stars, underwater wobble, heat haze, smooth edges.
 
 ## New in v4.6.0
 
@@ -50,7 +59,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.6.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v5.0.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.
