@@ -5,10 +5,12 @@ on:
 permissions:
   contents: write
 env:
-  # a commit message containing [quick] only plays the newest views and never releases
+  # [quick] in a commit message plays only the newest views. [release] publishes the
+  # screenshots of the last full run with the shader, after they have been looked at.
   STILLWATCH_QUICK: ${{ contains(github.event.head_commit.message, '[quick]') && '1' || '' }}
 jobs:
   legacy:
+    if: ${{ !contains(github.event.head_commit.message, '[release]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -96,9 +98,10 @@ jobs:
         if: always()
         run: |
           grep -n 'STILLWATCH-TEST' game.log || true
-          grep -q 'took 94_cloud_shadows' game.log
+          grep -q 'took 95_cloud_shadows_off' game.log
           ! grep -nE 'Failed to resolve uniform|STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
   shots:
+    if: ${{ !contains(github.event.head_commit.message, '[release]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -174,11 +177,10 @@ jobs:
         if: always()
         run: |
           grep -n 'STILLWATCH-TEST' game.log || true
-          if [ -n "$STILLWATCH_QUICK" ]; then grep -q 'took 94_cloud_shadows' game.log; else grep -q 'took 24_end' game.log; fi
+          if [ -n "$STILLWATCH_QUICK" ]; then grep -q 'took 95_cloud_shadows_off' game.log; else grep -q 'took 24_end' game.log; fi
           ! grep -nE 'Failed to resolve uniform|STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
   release:
-    needs: [legacy, shots]
-    if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
+    if: ${{ contains(github.event.head_commit.message, '[release]') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

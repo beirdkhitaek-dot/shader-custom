@@ -264,8 +264,11 @@ public class Shots implements ClientModInitializer {
         shot("92_moon_crescent", 72000 + 14500, "clear");
         style("");
         shot("93_clouds_sunset", 12500, "clear");
-        go(Biomes.PLAINS, 25, 35);
+        go(Biomes.PLAINS, 18, 45);
         shot("94_cloud_shadows", 5000, "clear");
+        style("CLOUD_SHADOWS=false\n");
+        shot("95_cloud_shadows_off", 5000, "clear");
+        style("");
     }
 
     private void blendAndRainbow() {

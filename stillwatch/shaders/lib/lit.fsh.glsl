@@ -195,7 +195,7 @@ void main() {
     if (skyAccess > 0.0 && day > 0.0) {
         vec3 at = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xyz + cameraPosition;
         float wind = 1.0 + 3.0 * (blizzardAmount() + sandAmount() + seaStormAmount());
-        vec2 spot = at.xz * 0.013 + vec2(frameTimeCounter * 0.030, frameTimeCounter * 0.012) * wind;
+        vec2 spot = at.xz * 0.022 + vec2(frameTimeCounter * 0.030, frameTimeCounter * 0.012) * wind;
         float thick = noise(spot) * 0.7 + noise(spot * 2.6 + 4.0) * 0.3;
         float cloudy = smoothstep(0.52, 0.70, thick + (CLOUD_AMOUNT - 1.0) * 0.18) * clamp(CLOUD_AMOUNT * 2.0, 0.0, 1.0);
         direct *= 1.0 - 0.55 * cloudy * day;
@@ -203,7 +203,7 @@ void main() {
 #endif
     light += direct * ndl * shadow * skyAccess * (1.0 - 0.85 * rainStrength);
     // soft sky light on the sides the sun misses, so they never go black
-    vec3 fill = mix(vec3(0.105, 0.125, 0.165), vec3(0.140, 0.100, 0.095), duskAmount());
+    vec3 fill = mix(vec3(0.235, 0.265, 0.325), vec3(0.280, 0.200, 0.185), duskAmount());
     light += fill * (STYLE == 1 ? 0.45 : 1.0) * SHADE_LIGHT * day * sky * (1.0 - ndl * shadow)
            * (1.0 - 0.45 * rainStrength) * (0.86 + 0.14 * abs(Nw.z) + 0.10 * Nw.y);
     // daylight spilling into rooms and under trees
@@ -247,7 +247,7 @@ void main() {
         else if (held0 == 20003) hue = vec3(0.70, 1.00, 1.15);
         else if (held0 == 20004) hue = vec3(0.85, 0.40, 1.25);
         else if (held0 == 20005) hue = vec3(0.45, 1.15, 0.45);
-        if (hue.r + hue.g > 0.0) handLight = hue * TORCH_STRENGTH * reach * sqrt(reach) * facing * (held / 15.0) * flame;
+        if (hue.r + hue.g > 0.0) handLight = hue * 1.35 * TORCH_STRENGTH * reach * facing * (held / 15.0) * flame;
         torch = max(torch, handLight * (1.0 - 0.8 * sky * day));
     }
 #endif
@@ -418,7 +418,7 @@ void main() {
         float graze = 1.0 - max(dot(N, view), 0.0);
         graze *= graze * graze;
         vec3 mirror = reflect(mat3(gbufferModelViewInverse) * -view, Nw);
-        lit += mix(vec3(0.20, 0.28, 0.45), vec3(1.00, 0.88, 0.64), day) * spec * 0.65 * gloss;
+        lit += mix(vec3(0.20, 0.28, 0.45), vec3(1.00, 0.88, 0.64), day) * spec * 0.42 * gloss;
         lit = mix(lit, skyBase(mirror), graze * 0.35 * sky * sky * gloss);
         lit += torch * pow(max(dot(N, view), 0.0), 24.0) * 0.16 * gloss;
     }
