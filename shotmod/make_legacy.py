@@ -38,6 +38,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         blendAndRainbow();
         winter();
         livingLight();
+        depthViews();
     }
 
 '''

@@ -1,6 +1,12 @@
-# Stillwatch v4.5.0-beta1 - Living Light
+# Stillwatch v4.6.0-beta1 - Depth
 
 A Minecraft shader for Iris, made to run on phones.
+
+## New in v4.6.0
+
+- **Volumetric Fog**: drifting fog banks, strongest morning, evening, rain and swamps.
+- **Ambient Occlusion**: soft shade in corners.
+- Both cost some FPS. Potato turns both off; Phone keeps only light fog.
 
 ## New in v4.5.0
 
@@ -44,7 +50,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v4.5.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v4.6.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.

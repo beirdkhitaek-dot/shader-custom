@@ -136,6 +136,7 @@ public class Shots implements ClientModInitializer {
         blendAndRainbow();
         winter();
         livingLight();
+        depthViews();
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");
@@ -177,6 +178,25 @@ public class Shots implements ClientModInitializer {
         shot("62_underwater_rays", 4000, "clear");
         style("LIVING_SHAFTS=false\n");
         shot("63_underwater_no_rays", 4000, "clear");
+        style("");
+    }
+
+    private void depthViews() {
+        style("VOL_FOG=2\nSSAO=2\n");
+        go(Biomes.FOREST, 5, 8);
+        cmd("execute at @p run tp @p ~ ~ ~ -90 8");
+        shot("70_fog_ao_morning", 900, "clear");
+        style("VOL_FOG=0\nSSAO=0\n");
+        shot("71_neither_morning", 900, "clear");
+        style("");
+        shot("72_default_morning", 900, "clear");
+        go(Biomes.PLAINS, 1, 25);
+        cmd("execute at @p run fill ~2 ~-3 ~3 ~6 ~1 ~7 minecraft:stone_bricks hollow");
+        cmd("execute at @p run tp @p ~ ~ ~ -35 20");
+        style("SSAO=2\nVOL_FOG=0\n");
+        shot("73_ao_on", 6000, "clear");
+        style("SSAO=0\nVOL_FOG=0\n");
+        shot("74_ao_off", 6000, "clear");
         style("");
     }
 

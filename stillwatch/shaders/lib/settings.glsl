@@ -1,4 +1,4 @@
-// Stillwatch v4.5.0-beta1 settings (shown in Shader Options)
+// Stillwatch v4.6.0-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
@@ -55,6 +55,9 @@
 #define GROUND_MIST 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
 #define MIST_HEIGHT 1.0 // [0.5 0.75 1.0 1.5 2.0 3.0 4.0]
 #define MIST_LEVEL 63 // [40 48 56 63 70 80 90 100 120]
+#define VOL_FOG 1 // [0 1 2]
+#define VOL_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0 3.0]
+#define SSAO 1 // [0 1 2]
 #define MIST_SPEED 1.0 // [0.0 0.5 1.0 1.5 2.0 3.0]
 #define FOG_COLOR 0 // [0 1 2 3 4 5]
 #define FOG_COLOR_STRENGTH 0.7 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]

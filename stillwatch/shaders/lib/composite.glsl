@@ -4,10 +4,10 @@
 
 uniform sampler2D colortex0;
 uniform sampler2D depthtex0;
+uniform sampler2D depthtex1;
 uniform sampler2D colortex5;
 #if defined(MOB_EYES) && defined(EYE_FOG)
 uniform sampler2D colortex2;
-uniform sampler2D depthtex1;
 #endif
 uniform mat4 gbufferProjectionInverse;
 uniform vec3 cameraPosition;
@@ -66,6 +66,31 @@ void main() {
     vec3 mist = mistColor(dir, fogColor);
     float day = dayAmount();
     float outside = outdoorAmount();
+
+#if SSAO > 0 && !defined(NETHER) && !defined(END)
+    // ambient occlusion from depth alone. Each pair of samples sits on opposite
+    // sides: on flat ground they average out, in a corner they come out nearer.
+    float waterDepth = texture2D(depthtex1, texcoord).r;
+    if (!isSky && depth > 0.56 && waterDepth - depth < 0.00002 && dist < 64.0) {
+        float zw = gbufferProjectionInverse[2][3];
+        float ww = gbufferProjectionInverse[3][3];
+        float z = 1.0 / (zw * (depth * 2.0 - 1.0) + ww);
+        float spread = clamp(0.30 / z, 0.004, 0.05); // about the same size in blocks
+        float turn = 6.2831 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.0058))));
+        float occ = 0.0;
+        const int pairs = SSAO == 2 ? 4 : 2;
+        for (int i = 0; i < pairs; i++) {
+            float a = turn + 3.14159 * float(i) / float(pairs);
+            vec2 o = vec2(cos(a), sin(a) * viewWidth / viewHeight) * spread * (mod(float(i), 2.0) < 0.5 ? 1.0 : 0.55);
+            float za = 1.0 / (zw * (texture2D(depthtex0, texcoord + o).r * 2.0 - 1.0) + ww);
+            float zb = 1.0 / (zw * (texture2D(depthtex0, texcoord - o).r * 2.0 - 1.0) + ww);
+            float dip = z - 2.0 * za * zb / (za + zb);
+            // far apart in depth means two separate things, not a corner
+            occ += smoothstep(0.02, 0.30, dip) * (1.0 - smoothstep(0.7, 1.5, abs(z - min(za, zb))));
+        }
+        col *= 1.0 - 0.42 * occ / float(pairs) * (1.0 - smoothstep(32.0, 64.0, dist)) * (1.0 - 0.6 * smoothstep(0.55, 0.9, luma(col)));
+    }
+#endif
 
     if (isEyeInWater == 1) {
 #if defined(CAUSTICS) && !defined(NETHER) && !defined(END)
@@ -194,6 +219,32 @@ void main() {
 #endif
             col = mix(col, fogCol, clamp(fog, 0.0, 1.0));
         }
+#if VOL_FOG > 0
+        // drifting banks of fog with real depth: walk the view ray in a few steps
+        // and add up how thick the air is along it
+        float volWant = 0.30 + 0.85 * smoothstep(0.55, 0.10, abs(sunHeight())) + 0.35 * (1.0 - day)
+                      + 0.60 * rainStrength + 0.80 * IN_SWAMP + 0.45 * IN_LUSH - 0.25 * IN_DRY;
+        volWant *= outside * FOG_DENSITY * VOL_STRENGTH;
+        if (volWant > 0.02) {
+            const int steps = VOL_FOG == 2 ? 10 : 4;
+            float reach = min(isSky ? 96.0 : dist, 96.0);
+            float jitter = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.0058))));
+            vec3 wind = vec3(0.55, 0.0, 0.30) * frameTimeCounter * MIST_SPEED;
+            float thick = 0.0;
+            for (int i = 0; i < steps; i++) {
+                vec3 p = cameraPosition + dir * reach * (float(i) + jitter) / float(steps) + wind;
+                float low = exp(-max(p.y - float(MIST_LEVEL), 0.0) / (9.0 * MIST_HEIGHT));
+                float bank = noise(p.xz * 0.045 + p.y * 0.07);
+                thick += low * smoothstep(0.30, 0.80, bank);
+            }
+            thick *= max(reach - 6.0, 0.0) / float(steps) * 0.014 * volWant;
+            float amount = min(1.0 - exp(-thick), 0.70 * FOG_LIMIT);
+            // looking toward the sun, the banks light up
+            float facing = pow(max(dot(dir, lightD), 0.0), 4.0) * (1.0 - rainStrength);
+            vec3 volCol = fogCol + mix(vec3(0.03, 0.05, 0.09), mix(vec3(0.16, 0.14, 0.09), vec3(0.34, 0.18, 0.05), duskAmount()), day) * facing;
+            col = mix(col, volCol, amount);
+        }
+#endif
 #endif
     }
 
@@ -274,10 +325,10 @@ void main() {
         vec3 other = cross(sunD, side);
         vec2 around = vec2(dot(dir, side), dot(dir, other));
         around /= max(length(around), 0.001);
-        float rays = noise(around * 7.0 + frameTimeCounter * 0.22) * noise(around * 13.0 - frameTimeCounter * 0.17 + 5.0);
+        float rays = noise(around * 4.0 + frameTimeCounter * 0.22) * noise(around * 7.0 - frameTimeCounter * 0.17 + 5.0);
         float toward = max(dot(dir, sunD), 0.0);
-        col += vec3(0.20, 0.42, 0.46) * smoothstep(0.12, 0.62, rays) * toward * toward
-             * dayAmount() * outdoorAmount() * (1.0 - rainStrength) * SHAFT_STRENGTH * 0.7;
+        col += vec3(0.20, 0.42, 0.46) * smoothstep(0.02, 0.75, rays) * toward * toward * smoothstep(0.0, 0.10, 1.0 - toward)
+             * dayAmount() * outdoorAmount() * (1.0 - rainStrength) * SHAFT_STRENGTH * 0.38;
     }
 #endif
 
