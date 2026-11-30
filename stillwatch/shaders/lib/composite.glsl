@@ -235,9 +235,9 @@ void main() {
                 vec3 p = cameraPosition + dir * reach * (float(i) + jitter) / float(steps) + wind;
                 float low = exp(-max(p.y - float(MIST_LEVEL), 0.0) / (9.0 * MIST_HEIGHT));
                 float bank = noise(p.xz * 0.045 + p.y * 0.07);
-                thick += low * smoothstep(0.30, 0.80, bank);
+                thick += low * smoothstep(0.36, 0.74, bank);
             }
-            thick *= max(reach - 6.0, 0.0) / float(steps) * 0.014 * volWant;
+            thick *= max(reach - 6.0, 0.0) / float(steps) * 0.032 * volWant;
             float amount = min(1.0 - exp(-thick), 0.70 * FOG_LIMIT);
             // looking toward the sun, the banks light up
             float facing = pow(max(dot(dir, lightD), 0.0), 4.0) * (1.0 - rainStrength);
