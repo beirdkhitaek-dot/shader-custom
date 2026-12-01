@@ -56,7 +56,7 @@ public class Shots implements ClientModInitializer {
         cmd("gamerule spawn_mobs false");
         cmd("gamemode spectator @a");
         if (System.getenv("STILLWATCH_QUICK") != null) {
-            openAir();
+            lightReach();
             return;
         }
 
@@ -142,6 +142,7 @@ public class Shots implements ClientModInitializer {
         livingLight();
         depthViews();
         openAir();
+        lightReach();
         cmd("execute in minecraft:the_nether run tp @a 0 80 0 0 10");
         wait(200);
         take("23_nether");
@@ -269,6 +270,49 @@ public class Shots implements ClientModInitializer {
         style("CLOUD_SHADOWS=false\n");
         shot("95_cloud_shadows_off", 5000, "clear");
         style("");
+    }
+
+    /** Things that should catch light: particles, block entities, rain, the held item. */
+    private void lightReach() {
+        style("");
+        go(Biomes.PLAINS, 30, 0);
+        cmd("execute at @p run fill ~-4 ~-4 ~-8 ~12 ~-4 ~8 minecraft:stone");
+        cmd("execute at @p run fill ~11 ~-3 ~-8 ~11 ~3 ~8 minecraft:deepslate_tiles");
+        cmd("execute at @p run tp @p ~ ~ ~ -90 12");
+        puff("96_particles_noon", 5000);
+        cmd("item replace entity @p weapon.mainhand with minecraft:torch");
+        puff("97_particles_torch_night", 18000);
+        cmd("weather rain");
+        wait(200);
+        take("98_rain_torch_night");
+        cmd("weather clear");
+        cmd("item replace entity @p weapon.mainhand with minecraft:air");
+
+        String[] things = {"chest[facing=west]", "oak_sign[rotation=4]", "white_banner[rotation=4]", "ender_chest[facing=west]", "skeleton_skull[rotation=4]"};
+        for (int i = 0; i < things.length; i++) {
+            cmd("execute at @p run setblock ~5 ~-3 ~" + (i * 2 - 4) + " minecraft:" + things[i]);
+        }
+        cmd("execute at @p run tp @p ~ ~-1 ~ -90 20");
+        shot("99_block_entities", 5000, "clear");
+
+        // the held item is only drawn outside spectator and with the screen overlay on
+        cmd("gamemode creative @a");
+        cmd("item replace entity @p weapon.mainhand with minecraft:quartz_block");
+        client(() -> mc().options.hideGui = false);
+        shot("100_hand_noon", 5000, "clear");
+        client(() -> mc().options.hideGui = true);
+        cmd("item replace entity @p weapon.mainhand with minecraft:air");
+        cmd("gamemode spectator @a");
+    }
+
+    private void puff(String name, int time) {
+        cmd("time set " + time);
+        cmd("weather clear");
+        wait(120);
+        cmd("execute at @p run particle minecraft:campfire_cosy_smoke ~6 ~-2 ~-3 0.7 0.6 0.7 0 60 force");
+        cmd("execute at @p run particle minecraft:poof ~5 ~-1 ~3 0.6 0.6 0.6 0 120 force");
+        wait(4);
+        take(name);
     }
 
     private void blendAndRainbow() {

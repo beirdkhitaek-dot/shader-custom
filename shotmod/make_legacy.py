@@ -19,7 +19,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         cmd("gamerule doMobSpawning false");
         cmd("gamemode spectator @a");
         if (System.getenv("STILLWATCH_QUICK") != null) {
-            openAir();
+            lightReach();
             return;
         }
         style("");
@@ -44,6 +44,7 @@ body = '''        cmd("gamerule doDaylightCycle false");
         livingLight();
         depthViews();
         openAir();
+        lightReach();
     }
 
 '''
