@@ -11,6 +11,10 @@ env:
 jobs:
   legacy:
     if: ${{ !contains(github.event.head_commit.message, '[release]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [halcyon, halcyon-ultra, stillwatch-ultra]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -55,7 +59,7 @@ jobs:
       - name: Install the shader into the test game
         run: |
           mkdir -p shotmod/run/shaderpacks shotmod/run/config
-          (cd stillwatch && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
+          (cd ${{ matrix.pack }} && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
           printf 'shaderPack=Stillwatch.zip\nenableShaders=false\n' > shotmod/run/config/iris.properties
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\nenableVsync:false\n' > shotmod/run/options.txt
       - name: Make the test world with a vanilla server
@@ -88,12 +92,12 @@ jobs:
           cp game.log out/ 2>/dev/null || true
           cp shotmod/gradle.properties out/versions.txt 2>/dev/null || true
           cd out
-          git init -q -b results-1201
+          git init -q -b results-1201-${{ matrix.pack }}
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add -A
           git commit -qm "Screenshots for $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" results-1201
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" results-1201-${{ matrix.pack }}
       - name: Check the log for shader errors
         if: always()
         run: |
@@ -102,6 +106,10 @@ jobs:
           ! grep -nE 'Failed to resolve uniform|STILLWATCH-TEST: FAILED|NOT in use|ShaderCompileException|Failed to compile|Program link|error C[0-9]|0:[0-9]+\([0-9]+\): error' game.log
   shots:
     if: ${{ !contains(github.event.head_commit.message, '[release]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [halcyon, halcyon-ultra, stillwatch-ultra]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -134,7 +142,7 @@ jobs:
       - name: Install the shader into the test game
         run: |
           mkdir -p shotmod/run/shaderpacks shotmod/run/config
-          (cd stillwatch && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
+          (cd ${{ matrix.pack }} && zip -qr ../shotmod/run/shaderpacks/Stillwatch.zip LICENSE README.md shaders)
           printf 'shaderPack=Stillwatch.zip\nenableShaders=false\n' > shotmod/run/config/iris.properties
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\nfov:0.0\nfullscreen:false\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\nenableVsync:false\n' > shotmod/run/options.txt
       - name: Make the test world with a vanilla server
@@ -167,12 +175,12 @@ jobs:
           cp game.log out/ 2>/dev/null || true
           cp shotmod/gradle.properties out/versions.txt 2>/dev/null || true
           cd out
-          git init -q -b stillwatch-results
+          git init -q -b stillwatch-results-${{ matrix.pack }}
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add -A
           git commit -qm "Screenshots for $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" stillwatch-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" stillwatch-results-${{ matrix.pack }}
       - name: Check the log for shader errors
         if: always()
         run: |
