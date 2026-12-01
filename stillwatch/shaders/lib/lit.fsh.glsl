@@ -126,7 +126,13 @@ void main() {
     }
 #endif
 
+#ifdef PARTICLES
+    // particles come with no facing at all (the leftover one points south,
+    // where the sun never shines), so light them from above
+    vec3 N = normalize(upPosition);
+#else
     vec3 N = length(normalView) > 0.1 ? normalize(normalView) : normalize(upPosition);
+#endif
     vec3 Nw = mat3(gbufferModelViewInverse) * N;
     vec3 L = normalize(shadowLightPosition);
     float day = dayAmount();
@@ -134,6 +140,10 @@ void main() {
     float ndl = max(dot(N, L), 0.0);
     // light shines through leaves, so their far sides are not black
     if (softLight > 0.25 && softLight < 0.75) ndl = max(ndl, 0.45 * smoothstep(0.0, 0.2, abs(sunHeight())));
+#ifdef PARTICLES
+    // a puff of smoke or dust catches the sun from any height
+    ndl = max(ndl, 0.70 * smoothstep(0.0, 0.2, abs(sunHeight())));
+#endif
     float sky = clamp((lmcoord.y - 0.03) * 1.07, 0.0, 1.0);
     float block = clamp((lmcoord.x - 0.03) * 1.07, 0.0, 1.0);
     float skyAccess = smoothstep(0.75, 0.95, lmcoord.y);
@@ -216,6 +226,9 @@ void main() {
     light += vec3(0.11, 0.085, 0.055) * (0.5 - 0.5 * Nw.y) * day * skyAccess * (1.0 - rainStrength);
     // a thin cold edge of moonlight
     float rim = 1.0 - max(dot(N, -normalize(viewPos)), 0.0);
+#ifdef PARTICLES
+    rim = 0.0;
+#endif
     light += vec3(0.05, 0.075, 0.13) * rim * rim * rim * (1.0 - day) * skyAccess * (1.0 - rainStrength);
 #endif
 
@@ -238,6 +251,9 @@ void main() {
     if (held > 0.0) {
         float reach = clamp(1.0 - length(viewPos) / (held * 1.25), 0.0, 1.0);
         float facing = 0.55 + 0.45 * max(dot(N, -normalize(viewPos)), 0.0);
+#ifdef PARTICLES
+        facing = 1.0;
+#endif
         vec3 handLight = mix(vec3(1.05), vec3(1.30, 0.84, 0.44), TORCH_WARMTH) * TORCH_STRENGTH * reach * sqrt(reach) * facing * (held / 15.0) * flame;
         // some held lights have their own colour (see item.properties)
         int held0 = heldBlockLightValue2 > heldBlockLightValue ? heldItemId2 : heldItemId;
@@ -364,16 +380,16 @@ void main() {
     }
 #endif
 
-#if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER)
+#if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER) && !defined(PARTICLES) && !defined(IS_HAND)
     float wet = wetness * (1.0 - IN_SNOW) * (1.0 - IN_DRY) * skyAccess * smoothstep(0.5, 0.9, Nw.y) * (1.0 - step(0.9, softLight));
     albedo.rgb *= 1.0 - 0.25 * wet;
 #endif
-#if !defined(NETHER) && !defined(END) && !defined(IS_WATER)
+#if !defined(NETHER) && !defined(END) && !defined(IS_WATER) && !defined(PARTICLES) && !defined(IS_HAND)
     // snow settles on open ground during a blizzard
     float frost = clamp(blizzardAmount(), 0.0, 1.0) * skyAccess * smoothstep(0.6, 0.95, Nw.y);
     albedo.rgb = mix(albedo.rgb, vec3(0.88, 0.91, 0.96), frost * 0.35);
 #endif
-#if defined(CHRISTMAS) && !defined(NETHER) && !defined(END) && !defined(IS_WATER) && !defined(IS_ENTITY) && !defined(PARTICLES)
+#if defined(CHRISTMAS) && !defined(NETHER) && !defined(END) && !defined(IS_WATER) && !defined(IS_ENTITY) && !defined(PARTICLES) && !defined(IS_HAND)
     // a light dusting of frost on whatever faces the open sky
     float dust = skyAccess * smoothstep(0.6, 0.95, Nw.y) * (softLight > 0.75 ? 0.35 : 1.0);
     if (dust > 0.0) {
@@ -396,7 +412,7 @@ void main() {
     // only the coloured specks of an ore, and faintly
     if (blockFlag > 3.5 && blockFlag < 4.5) lit = max(lit, albedo.rgb * smoothstep(0.22, 0.45, chroma) * 0.45);
 #endif
-#if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER)
+#if defined(WET_GROUND) && !defined(NETHER) && !defined(END) && !defined(IS_WATER) && !defined(PARTICLES) && !defined(IS_HAND)
     if (wet > 0.01) {
         // sky shine on wet surfaces, strongest at a low viewing angle
         float graze = 1.0 - max(dot(N, -normalize(viewPos)), 0.0);

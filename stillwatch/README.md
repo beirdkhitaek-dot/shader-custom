@@ -1,6 +1,12 @@
-# Stillwatch v5.0.0-beta1 - Open Air
+# Stillwatch v5.0.1-beta1 - Open Air
 
 A Minecraft shader for Iris, made to run on phones.
+
+## Fixed in v5.0.1
+
+- Particles (smoke, dust, block bits, splashes) now catch the sun and torch light.
+- Rain and snow light up near torches and the torch in your hand.
+- Chests, signs, banners and other block entities, and the item in your hand, are lit by their own rules.
 
 ## New in v5.0.0
 
@@ -59,7 +65,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v5.0.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v5.0.1-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.

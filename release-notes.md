@@ -1,16 +1,10 @@
-**Fixed**
-- Far trees and hills no longer turn whiter than the sky; they fade into the sky behind them.
-- Shaded sides of builds are no longer almost black.
-
-**New**
-- Water reflects trees, hills and builds.
-- Blocky clouds with thickness (Soft is still there), cloud shadows, moon phases, shooting stars.
-- Shiny metal, ice and polished stone; amethyst, sculk and crying obsidian glow.
-- Soul, redstone and a few other items give coloured light in your hand.
-- Sun shines through leaves, underwater wobble, heat haze, smooth edges.
+**Fixed: things the light never reached**
+- Particles (smoke, dust, block bits, splashes) had no direct sunlight at all and looked dull and dark. They now catch the sun and torch light.
+- Rain and snow now light up near torches and the torch in your hand.
+- Chests, signs, banners and other block entities, and the item in your hand, are lit by their own rules.
+- Rain puddles and settled snow no longer apply to particles or the held item.
 
 **How to use**
-1. Put the zip in `shaderpacks` (don't unzip) and select it.
-2. Pick a profile in shader settings. Water Reflections, Smooth Edges and Heat Haze are off in Phone and Potato; turn them on one at a time if your FPS allows.
+Put the zip in `shaderpacks` (don't unzip) and select it. Nothing to change in settings.
 
-**Tested:** screenshots on Fabric with Iris, Minecraft 1.21.11 and 1.20.1, on a computer without a graphics card. FPS not measured; not run on a phone.
+**Tested:** screenshots on Fabric with Iris, Minecraft 1.21.11 and 1.20.1, on a computer without a graphics card. Not run on a phone; mods were not tested.

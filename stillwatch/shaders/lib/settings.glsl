@@ -1,4 +1,4 @@
-// Stillwatch v5.0.0-beta1 settings (shown in Shader Options)
+// Stillwatch v5.0.1-beta1 settings (shown in Shader Options)
 #define STYLE 0 // [0 1 2]
 #define SKY_SOURCE 0 // [0 1]
 
