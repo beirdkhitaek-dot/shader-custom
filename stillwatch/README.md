@@ -1,6 +1,11 @@
-# Stillwatch v5.0.1-beta1 - Open Air
+# Stillwatch v5.1.0-beta1 - Featherweight
 
 A Minecraft shader for Iris, made to run on phones.
+
+## New in v5.1.0
+
+- **Stillwatch Ultra Light**, a second download. A tiny version of Stillwatch with no shadows, no post effects and no extra passes. Fog, sky, torch light, waving plants and water are worked out per vertex. It keeps the three styles (Natural, Horror, Cinematic) as simple colour looks and uses the vanilla sun, moon and clouds.
+- The normal look of Stillwatch now also has its own shader, **Halcyon** (the old ChuklLite, rebuilt): same engine, no horror styles.
 
 ## Fixed in v5.0.1
 
@@ -65,7 +70,7 @@ A Minecraft shader for Iris, made to run on phones.
 - **Fog by place:** swamp, snow, desert, ocean, jungle, Nether, End, underwater.
 
 ## How to use
-1. Put `Stillwatch-v5.0.1-beta1.zip` in your `shaderpacks` folder (don't unzip it).
+1. Put `Stillwatch-v5.1.0-beta1.zip` in your `shaderpacks` folder (don't unzip it).
 2. Video Settings > Shader Packs > pick Stillwatch.
 3. In Shader Pack Settings choose the **Phone** profile on a phone.
 4. Fog: open the **Fog** menu. Shafts: **Lighting** > Light Shafts.

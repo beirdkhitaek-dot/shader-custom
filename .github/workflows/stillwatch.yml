@@ -196,7 +196,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=v5.0.1-beta1
+          VERSION=v5.1.0-beta1
           TAG=stillwatch-$VERSION
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
           sudo apt-get update -q && sudo apt-get install -y -q imagemagick

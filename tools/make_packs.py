@@ -35,7 +35,7 @@ def make_natural(out, name, ver):
     for t in HORROR_ONLY:
         s = re.sub(rf'^#define {t}$', f'//#define {t}', s, flags=re.M)
     s = re.sub(r'^# ?Stillwatch', name, s)
-    s = s.replace('Stillwatch v5.0.1-beta1', f'{name} {ver}')
+    s = re.sub(r'Stillwatch v[\w.-]+', f'{name} {ver}', s)
     wr(out / 'lib/settings.glsl', s)
     p = rd(out / 'shaders.properties')
     p = re.sub(r'^# Stillwatch.*$', f'# {name} {ver} (own code, MIT)', p, count=1, flags=re.M)
@@ -72,7 +72,7 @@ def make_ultra(out, name, ver, styles):
         s = re.sub(rf'^#define {k} \d', f'#define {k} 0', s, flags=re.M)
     if not styles:
         s = re.sub(r'^#define STYLE 0 // \[0 1 2\]', '#define STYLE 0', s, flags=re.M)
-    s = s.replace('Stillwatch v5.0.1-beta1', f'{name} {ver}')
+    s = re.sub(r'Stillwatch v[\w.-]+', f'{name} {ver}', s)
     s = s.replace('#define SKY_SOURCE 0 // [0 1]', '#define SKY_SOURCE 0 // [0 1]\n#define ULTRA')
     wr(out / 'lib/settings.glsl', s)
     # properties
