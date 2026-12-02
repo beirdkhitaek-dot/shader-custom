@@ -1,0 +1,4 @@
+loader_version=0.20.1
+iris_version=1.10.8+1.21.11-fabric
+sodium_version=mc1.21.11-0.8.14-fabric
+org.gradle.jvmargs=-Xmx2G
