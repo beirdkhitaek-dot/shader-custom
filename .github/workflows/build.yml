@@ -1,34 +1,26 @@
-name: Build and Release ChuklLite
-
+name: Build and Release Halcyon
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Read version
-        id: v
-        run: |
-          echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
-          echo "name=$(head -n 1 UPDATE_NAME)" >> "$GITHUB_OUTPUT"
-      - name: Zip shader pack
-        run: zip -r "ChuklLite-v${{ steps.v.outputs.version }}.zip" shaders LICENSE
-      - name: Publish release
+      - name: Zip and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="${{ steps.v.outputs.version }}"
-          TITLE="ChuklLite v$V - ${{ steps.v.outputs.name }}"
-          if gh release view "v$V" >/dev/null 2>&1; then
-            gh release upload "v$V" "ChuklLite-v$V.zip" --clobber
-            gh release edit "v$V" --title "$TITLE" --notes-file "release-notes/v$V.md"
+          V=$(tr -d '[:space:]' < VERSION); N=$(head -n 1 UPDATE_NAME)
+          (cd halcyon && zip -qr "../Halcyon-v$V.zip" LICENSE README.md shaders)
+          (cd halcyon-ultra && zip -qr "../Halcyon-UltraLight-v$V.zip" LICENSE README.md shaders)
+          TAG="halcyon-v$V"; TITLE="Halcyon v$V - $N"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Halcyon-v$V.zip" "Halcyon-UltraLight-v$V.zip" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file "release-notes/v$V.md"
           else
-            gh release create "v$V" "ChuklLite-v$V.zip" --title "$TITLE" --notes-file "release-notes/v$V.md"
+            gh release create "$TAG" "Halcyon-v$V.zip" "Halcyon-UltraLight-v$V.zip" --title "$TITLE" --notes-file "release-notes/v$V.md" --prerelease
           fi

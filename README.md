@@ -1,7 +1,9 @@
-# ChuklLite
+# Halcyon
 
-A very light shader pack for weak phones (Zalith / MobileGlues). Original code, no shadow pass.
+The main shader pack for phones (Zalith / MobileGlues), Iris and Oculus. Own code, MIT.
 
-- Works with Iris (Fabric 1.21.11) and Oculus + Embeddium (Forge 1.20.1).
-- Every successful build on `main` is published as a GitHub release with the versioned zip and release notes.
-- Every update: bump `VERSION`, change `UPDATE_NAME`, and add `release-notes/vX.Y.Z.md` (what's new + how to use).
+- `halcyon/`: full natural look.
+- `halcyon-ultra/`: Ultra Light edition.
+- Every build on `main` is published as a GitHub release with both zips. To update: bump `VERSION`, change `UPDATE_NAME`, add `release-notes/vX.Y.Z.md`.
+
+The packs are generated from the Stillwatch source on the `stillwatch` branch (tools/make_packs.py).
