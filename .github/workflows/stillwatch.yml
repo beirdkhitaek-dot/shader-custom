@@ -200,10 +200,14 @@ jobs:
           TAG=stillwatch-$VERSION
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
           sudo apt-get update -q && sudo apt-get install -y -q imagemagick
-          git fetch -q --depth 1 origin stillwatch-results
+          git fetch -q --depth 1 origin stillwatch-results-halcyon
           mkdir out && git archive FETCH_HEAD | tar x -C out
           (cd stillwatch && zip -qr "../Stillwatch-$VERSION.zip" LICENSE README.md shaders)
+          (cd stillwatch-ultra && zip -qr "../Stillwatch-UltraLight-$VERSION.zip" LICENSE README.md shaders)
+          git fetch -q --depth 1 origin stillwatch-results-stillwatch-ultra
+          mkdir out2 && git archive FETCH_HEAD | tar x -C out2
+          montage out2/[0-9]*.png -tile 3x -geometry 570x320+3+3 -quality 85 "Stillwatch-UltraLight-$VERSION-screenshots.jpg"
           montage out/[0-9]*.png -tile 3x -geometry 570x320+3+3 -quality 85 "Stillwatch-$VERSION-screenshots.jpg"
-          gh release create "$TAG" "Stillwatch-$VERSION.zip" "Stillwatch-$VERSION-screenshots.jpg" \
-            --title "Stillwatch $VERSION - Light Reach" --notes-file release-notes.md \
+          gh release create "$TAG" "Stillwatch-$VERSION.zip" "Stillwatch-UltraLight-$VERSION.zip" "Stillwatch-$VERSION-screenshots.jpg" "Stillwatch-UltraLight-$VERSION-screenshots.jpg" \
+            --title "Stillwatch $VERSION - Featherweight" --notes-file release-notes.md \
             --target "$GITHUB_SHA" --latest=false

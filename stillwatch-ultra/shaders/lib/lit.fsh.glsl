@@ -39,7 +39,7 @@ void main() {
     vec3 skyLight = vec3(0.45, 0.46, 0.50);
 #else
     float day = dayAmount();
-    vec3 skyLight = mix(vec3(0.13, 0.175, 0.30), vec3(0.78, 0.82, 0.92), day);
+    vec3 skyLight = mix(vec3(0.17, 0.22, 0.36), vec3(0.78, 0.82, 0.92), day);
     skyLight = mix(skyLight, vec3(0.62, 0.52, 0.55), duskAmount() * 0.6);
     skyLight *= 1.0 - 0.25 * rainStrength;
 #endif
